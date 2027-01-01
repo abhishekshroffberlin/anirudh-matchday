@@ -66,5 +66,30 @@ window.MD_MEALS = {
       26: { dish: "Vegetable pan", sides: "tomatoes, lentils & broccoli in tomato sauce", tag: "Veggie" },
       27: { dish: "Potato-pumpkin cream soup", sides: "with baguette", tag: "Veggie" }
     }
+  },
+  "2027-01": {
+    note: "All meals organic. Fri 1 Jan: New Year, no school.",
+    days: {
+      4: { dish: "Spaghetti with tomato sauce", sides: "with grated Gouda", tag: "Veggie" },
+      5: { dish: "Salmon fillet in dill sauce", sides: "with peas and rice", tag: "Fish" },
+      6: { dish: "Lentil dal with vegetables", sides: "carrot, potato & tomato · wholegrain rice, mint yoghurt", tag: "Veggie" },
+      7: { dish: "Polenta", sides: "with cauliflower-carrot ragout in cheese sauce", tag: "Veggie" },
+      8: { dish: "Turkey goulash", sides: "with carrots and spätzle", tag: "Chicken" },
+      11: { dish: "Semolina pudding", sides: "with apple sauce · starter: pea and potato stew", tag: "Sweet" },
+      12: { dish: "Salmon ragout in tomato sauce", sides: "with white beans, carrots and bulgur", tag: "Fish" },
+      13: { dish: "Wholegrain rice with vegetable ragout", sides: "pumpkin & peas, with Gouda", tag: "Veggie" },
+      14: { dish: "Pumpkin-potato cream soup", sides: "with cream cheese and baguette", tag: "Veggie" },
+      15: { dish: "Chicken fricassee", sides: "with peas and rice", tag: "Chicken" },
+      18: { dish: "Vegetable Maultaschen bake", sides: "spinach, carrots & leek, topped with Gouda", tag: "Veggie" },
+      19: { dish: "Fish fingers", sides: "with potatoes, cucumber salad and beetroot ketchup", tag: "Fish" },
+      20: { dish: "Wholegrain couscous", sides: "with roasted cauliflower, beetroot and herb quark", tag: "Veggie" },
+      21: { dish: "Gnocchi vegetable pan", sides: "tomatoes, yellow lentils & broccoli, topped with Gouda", tag: "Veggie" },
+      22: { dish: "Poulet basquaise (theme day)", sides: "chicken ragout with tomatoes, peppers & onions · rice", tag: "Chicken" },
+      25: { dish: "Vegetable gratin", sides: "potato, carrot, courgette & leek with Gouda · herb dip", tag: "Veggie" },
+      26: { dish: "Rice pudding", sides: "with cinnamon sugar · starter: pumpkin cream soup", tag: "Sweet" },
+      27: { dish: "Wholegrain spaghetti", sides: "with mushroom-spinach cream cheese sauce", tag: "Veggie" },
+      28: { dish: "Farfalle with creamy beetroot-apple sauce", sides: "with Gouda", tag: "Veggie" },
+      29: { dish: "Chicken sausage goulash", sides: "in tomato sauce with penne", tag: "Chicken" }
+    }
   }
 };
