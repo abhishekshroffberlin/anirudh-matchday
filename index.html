@@ -383,6 +383,7 @@ function fail(e){console.error(e);const c=e&&e.code;toast(c==="resource-exhauste
 /* Anirudh can change the squad; parents review his changes on the desk. */
 const kidMode=()=>S.mode!=="parent";
 const snap=(x,isR)=>isR?{title:x.title,cost:x.cost}:x.kind==="homework"?{title:x.title,subject:x.subject||"",due:x.due||"",points:x.points}:{title:x.title,points:x.points,repeat:x.repeat,days:x.days||[]};
+const priced=r=>!r.proposed&&+r.cost>0;
 function reviewAdd(){return kidMode()?{kidChange:"added",checked:false,changedAt:Date.now()}:{};}
 function reviewUpdate(old,isR){const D=firebase.firestore.FieldValue.delete();
   if(!kidMode())return {kidChange:D,prev:D,checked:true};
@@ -485,11 +486,13 @@ function renderWeek(st){
 
 function renderShop(st){
   const pend=S.redeems.filter(r=>r.status==="pending");
-  const list=S.rewards.slice().sort((a,b)=>a.cost-b.cost).map(r=>{
+  const asks=S.rewards.filter(r=>!priced(r));
+  const list=S.rewards.filter(priced).sort((a,b)=>a.cost-b.cost).map(r=>{
     const can=st.balance>=r.cost;
     return `<div class="reward"><div style="min-width:0"><div class="t">${esc(r.title)}</div><span class="chip pts">${esc(r.cost)} goals</span></div>
     ${S.mode==="kid"?`<button class="btn sm ${can?"gold":"ghost"}" data-action="redeem" data-id="${r.id}" ${can?"":"disabled"}>${can?"Swap":"Need "+(r.cost-st.balance)+" more"}</button>`:""}</div>`;}).join("");
-  const p=pend.map(r=>`<div class="reward"><div class="t">${esc(r.title)}</div><span class="chip wait">Calma… waiting for OK</span></div>`).join("");
+  const p=pend.map(r=>`<div class="reward"><div class="t">${esc(r.title)}</div><span class="chip wait">Calma… waiting for OK</span></div>`).join("")
+    +asks.map(r=>`<div class="reward"><div class="t">${esc(r.title)}</div><span class="chip wait">Waiting for a price</span></div>`).join("");
   return `<section class="half"><div class="halfhead"><h3>Trophy shop</h3><span class="count">${st.balance} to spend</span></div>
   <div class="shop">${p}${list||`<div class="empty">${S.mode==="parent"?"Add rewards in Squad management below.":"No rewards in the shop yet. Add some in Squad management below, or ask Mama or Papa to add some!"}</div>`}</div></section>`;
 }
@@ -504,6 +507,8 @@ function renderDesk(){
   const what=(x,isR)=>isR?"reward":x.kind==="homework"?"homework":"chore";
   const rows=kc.map(([x,isR])=>{const k=isR?"reward":"task",c=x.kidChange;
     const head=c==="added"?"Anirudh added a "+what(x,isR):c==="changed"?"Anirudh changed a "+what(x,isR):"Anirudh wants to remove a "+what(x,isR);
+    if(isR&&x.proposed)return `<div class="review"><div style="min-width:0"><div class="meta" style="font-size:.84rem;margin-bottom:2px"><span class="chip kid">Anirudh asks for a new reward</span></div><div class="t" style="font-weight:800">${esc(x.title)}</div></div>
+    <div class="btnrow"><label class="ptsedit" style="flex-direction:row;align-items:center;gap:6px">Price<input type="number" id="rp-${x.id}" min="1" max="5000" placeholder="goals" style="width:90px"></label><button class="btn ok" data-action="price-r" data-id="${x.id}">Approve at this price</button>${delBtn("reward",x.id)}</div></div>`;
     const btns=c==="added"?`<button class="btn ok" data-action="ok-kc" data-kind="${k}" data-id="${x.id}">Looks good</button><button class="btn ghost" data-action="${isR?"edit-r":"edit"}" data-id="${x.id}">Change</button>${delBtn(k,x.id)}`
       :c==="changed"?`<button class="btn ok" data-action="ok-kc" data-kind="${k}" data-id="${x.id}">Looks good</button><button class="btn ghost" data-action="undo-kc" data-kind="${k}" data-id="${x.id}">Undo change</button>`
       :`<button class="btn no" data-action="ok-kc" data-kind="${k}" data-id="${x.id}">Remove it</button><button class="btn ghost" data-action="keep-kc" data-kind="${k}" data-id="${x.id}">Keep it</button>`;
@@ -547,11 +552,12 @@ function renderManage(){
       <div class="rows">${hw.map(t=>{const l=L[t.id+"_once"];return row(t,`${esc(t.subject)} · due ${fmtDate(t.due)||"–"} · ${l?({pending:"waiting",approved:"done",rejected:"sent back"})[l.status]:"to do"}`);}).join("")||`<div class="empty">No homework yet.</div>`}</div>`;
   } else if(S.tab==="rewards"){
     const r=E&&E.kind==="reward"?E:{title:"",cost:50};
-    body=`<form class="form ${E&&E.kind==="reward"?"editing":""}" data-form="reward">${E&&E.kind==="reward"?`<p class="editlabel">Editing “${esc(E.title)}”</p>`:""}<label style="grid-column:span 2">Reward<input type="text" id="r-title" required maxlength="80" value="${esc(r.title)}" placeholder="e.g. Trip to see Hertha or Union"></label>
-      <label>Costs (goals)<input type="number" id="r-cost" min="1" max="5000" value="${esc(r.cost)}"></label>
-      <div class="btnrow"><button class="btn" type="submit">${E&&E.kind==="reward"?"Save changes":"Add reward"}</button>${E?`<button class="btn ghost" type="button" data-action="cancel-edit">Cancel</button>`:""}</div></form>
-      <div><p class="hint" style="margin-bottom:6px">Quick add:</p><div class="suggest">${STARTER_REWARDS.filter(s=>!S.rewards.some(r=>r.title===s[0])).map(s=>`<button data-action="quick-reward" data-t="${esc(s[0])}" data-p="${s[1]}">+ ${esc(s[0])} (${s[1]})</button>`).join("")}</div></div>
-      <div class="rows">${S.rewards.slice().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="row"><div style="min-width:0"><div class="t">${esc(r.title)}</div><div class="meta">${esc(r.cost)} goals</div></div><div class="btnrow"><button class="btn sm ghost" data-action="edit-r" data-id="${r.id}">Edit</button>${delBtn("reward",r.id)}</div></div>`).join("")||`<div class="empty">No rewards yet.</div>`}</div>`;
+    const kid=kidMode(),ed=E&&E.kind==="reward";
+    body=`${kid?`<p class="hint">Think of a reward you'd like. Mama or Papa decide how many goals it costs.</p>`:""}<form class="form ${ed?"editing":""}" data-form="reward">${ed?`<p class="editlabel">Editing “${esc(E.title)}”</p>`:""}<label style="grid-column:span 2">${kid?"Reward I'd like":"Reward"}<input type="text" id="r-title" required maxlength="80" value="${esc(r.title)}" placeholder="e.g. Trip to see Hertha or Union"></label>
+      ${kid?"":`<label>Costs (goals)<input type="number" id="r-cost" min="1" max="5000" value="${esc(+r.cost>0?r.cost:"")}" placeholder="Set a price"></label>`}
+      <div class="btnrow"><button class="btn" type="submit">${ed?"Save changes":kid?"Ask for this reward":"Add reward"}</button>${E?`<button class="btn ghost" type="button" data-action="cancel-edit">Cancel</button>`:""}</div></form>
+      <div><p class="hint" style="margin-bottom:6px">Quick add:</p><div class="suggest">${STARTER_REWARDS.filter(s=>!S.rewards.some(r=>r.title===s[0])).map(s=>`<button data-action="quick-reward" data-t="${esc(s[0])}" data-p="${s[1]}">+ ${esc(s[0])}${kid?"":` (${s[1]})`}</button>`).join("")}</div></div>
+      <div class="rows">${S.rewards.slice().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="row"><div style="min-width:0"><div class="t">${esc(r.title)}</div><div class="meta">${priced(r)?esc(r.cost)+" goals":"Waiting for Mama or Papa to set a price"}</div></div><div class="btnrow"><button class="btn sm ghost" data-action="edit-r" data-id="${r.id}">Edit</button>${delBtn("reward",r.id)}</div></div>`).join("")||`<div class="empty">No rewards yet.</div>`}</div>`;
   } else if(S.tab==="history"){
     const done=S.logs.filter(l=>l.status!=="pending").sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,40);
     body=`<div class="rows">${done.map(l=>`<div class="row"><div style="min-width:0"><div class="t">${esc(l.title)}</div><div class="meta">${fmtDate(l.date)} · ${l.status==="approved"?"+"+esc(l.points)+" approved":"rejected"}${l.reviewerId?` by <span data-uid="${esc(l.reviewerId)}">a parent</span>`:""}${l.reviewNote?" · “"+esc(l.reviewNote)+"”":""}</div></div><span class="chip ${l.status==="approved"?"ok":"no"}">${l.status==="approved"?"Goal":"Offside"}</span></div>`).join("")||`<div class="empty">Decisions you make show up here.</div>`}</div>`;
@@ -976,6 +982,8 @@ document.addEventListener("click",async e=>{
     case "edit-event":{const ev=S.events.find(x=>x.id===id);if(!ev)return;if(!canEditEv(ev))return toast("Ask Mama or Papa to change this one");openEvent(ev);break;}
     case "cal-day":S.calSel=id;S.calMonth=id.slice(0,7);render();break;
     case "cal-month":S.calMonth=id;render();break;
+    case "price-r":{if(!need())return;const c=Math.round(+(($("#rp-"+id)||{}).value||0));if(!(c>=1))return toast("Set a price in goals first");const D=firebase.firestore.FieldValue.delete();
+      await S.db.doc("rewards/"+id).update({cost:c,proposed:D,kidChange:D,prev:D,checked:true});toast("In the shop for "+c+" goals");break;}
     case "ok-kc":case "undo-kc":case "keep-kc":{if(!need())return;const isR=el.dataset.kind==="reward",x=(isR?S.rewardsAll:S.tasksAll).find(y=>y.id===id);if(!x)return;const D=firebase.firestore.FieldValue.delete();
       const upd={checked:true,kidChange:D,prev:D};if(a==="undo-kc"&&x.prev)Object.assign(upd,x.prev);if(a!=="ok-kc"||x.kidChange==="removed")upd.hidden=D;
       if(a==="ok-kc"&&x.kidChange==="removed"){await S.db.doc((isR?"rewards/":"tasks/")+id).delete();toast("Removed");break;}
@@ -1013,7 +1021,7 @@ document.addEventListener("click",async e=>{
     case "approve-r":case "reject-r":
       if(!need())return;await S.db.doc("redeems/"+id).update({status:a==="approve-r"?"approved":"rejected",reviewedAt:Date.now(),reviewerId:S.myId||null});toast(a==="approve-r"?"Reward approved":"Reward declined; goals returned");break;
     case "redeem":{
-      if(!need())return;const r=S.rewards.find(x=>x.id===id);if(!r)return;
+      if(!need())return;const r=S.rewards.find(x=>x.id===id);if(!r||!priced(r))return;
       if(stats().balance<r.cost)return toast("Not enough goals yet");
       await S.db.collection("redeems").add({rewardId:r.id,title:r.title,cost:+r.cost,status:"pending",requestedAt:Date.now()});toast("Asked for “"+r.title+"”");break;}
     case "tab":S.tab=id;S.editing=null;S.confirmDel=null;S.fresh=true;render();break;
@@ -1029,7 +1037,7 @@ document.addEventListener("click",async e=>{
         if(x&&!(x.kidChange==="added"&&!x.checked)){await S.db.doc((isR?"rewards/":"tasks/")+id).update({hidden:true,kidChange:"removed",checked:false,changedAt:Date.now(),...(x.prev&&!x.checked?{}:{prev:snap(x,isR)})});S.confirmDel=null;S.editing=null;toast("Removed. Mama or Papa will see it.");break;}}
       await S.db.doc(({task:"tasks/",reward:"rewards/",event:"events/"})[el.dataset.kind]+id).delete();S.confirmDel=null;toast("Deleted");break;
     case "quick-chore":if(!need())return;await S.db.collection("tasks").add({...reviewAdd(),kind:"chore",title:el.dataset.t,points:+el.dataset.p,repeat:"daily",days:[],createdAt:Date.now(),createdBy:S.myId||null});break;
-    case "quick-reward":if(!need())return;await S.db.collection("rewards").add({...reviewAdd(),title:el.dataset.t,cost:+el.dataset.p,createdAt:Date.now()});break;
+    case "quick-reward":if(!need())return;await S.db.collection("rewards").add({...reviewAdd(),title:el.dataset.t,...(kidMode()?{proposed:true,cost:0}:{cost:+el.dataset.p}),createdAt:Date.now(),createdBy:S.myId||null});if(kidMode())toast("Sent! Mama or Papa will set the price.");break;
     case "who":{
       const name=id,role=el.dataset.role;
       if(role==="kid"){await setMember(name,role);break;}
@@ -1058,10 +1066,11 @@ document.addEventListener("submit",async e=>{
       else{await S.db.collection("tasks").add({...body,...reviewAdd(),createdAt:Date.now(),createdBy:S.myId||null});toast("Chore added");}
       S.fresh=true;render();
     } else if(f==="reward"){
-      const title=$("#r-title").value.trim();if(!title)return;const body={title,cost:Math.max(1,+$("#r-cost").value||50)};
-      if(S.editing&&S.editing.kind==="reward"){await S.db.doc("rewards/"+S.editing.id).update({...body,...reviewUpdate(S.editing,true)});S.editing=null;}
-      else await S.db.collection("rewards").add({...body,...reviewAdd(),createdAt:Date.now(),createdBy:S.myId||null});
-      toast("Saved");S.fresh=true;render();
+      const title=$("#r-title").value.trim();if(!title)return;const kid=kidMode(),body={title};
+      if(!kid){const c=Math.round(+$("#r-cost").value);if(!(c>=1))return toast("Set a price in goals");body.cost=c;}
+      if(S.editing&&S.editing.kind==="reward"){await S.db.doc("rewards/"+S.editing.id).update({...body,...reviewUpdate(S.editing,true),...(!kid&&S.editing.proposed?{proposed:firebase.firestore.FieldValue.delete()}:{})});S.editing=null;toast("Saved");}
+      else{await S.db.collection("rewards").add({...body,...reviewAdd(),...(kid?{proposed:true,cost:0}:{}),createdAt:Date.now(),createdBy:S.myId||null});toast(kid?"Sent! Mama or Papa will set the price.":"Saved");}
+      S.fresh=true;render();
     } else if(f==="upload"){
       await doUpload();
     } else if(f==="event"){
