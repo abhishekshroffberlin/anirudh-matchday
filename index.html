@@ -324,6 +324,39 @@ label .sub{font-weight:600;font-size:.74rem}
 .nowline::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
 .days[hidden]{display:none}
 .chip.rep{background:var(--surface);border:1px dashed var(--rm-royal);color:var(--rm-royal)}
+#printview{display:none}
+body.printing>*:not(#printview){display:none!important}
+body.printing{padding-bottom:0;background:#fff}
+body.printing #printview{display:block;padding:12px}
+.printbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.psheet{background:#fff;color:#111;font:9pt/1.3 var(--body,system-ui);max-width:1120px;margin:0 auto;border:1px solid #ccc;padding:10px;overflow-x:auto}
+.psheet header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #f4c21b;padding-bottom:5px;margin-bottom:6px}
+.psheet header small{font-size:7pt;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#25378a}
+.psheet h2{margin:0;font-family:var(--display);font-size:20pt;color:#0d1b45;text-transform:uppercase}
+.plegend{font-size:8pt;color:#444;display:flex;align-items:center;gap:4px}
+.pgrid{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:4px;min-width:760px}
+.pday{border:1.2px solid #0d1b45;border-radius:6px;padding:4px 5px;display:flex;flex-direction:column;break-inside:avoid}
+.pday.free{border-style:dashed}
+.pday h3{margin:0 0 4px;font-family:var(--display);font-size:12.5pt;text-transform:uppercase;color:#fff;background:#0d1b45;border-radius:4px;padding:1px 5px;display:flex;justify-content:space-between}
+.pday.free h3{background:#25378a}
+.pday h3 span{color:#f4c21b}
+.pday ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;flex:1}
+.pday li{display:flex;gap:5px;align-items:flex-start;font-size:9.5pt;line-height:1.22}
+.pday li small{color:#555}
+.pday li.ev span{font-weight:700}
+.pday li.pack span{font-weight:700}
+.box{flex:none;width:11px;height:11px;border:1.2px solid #0d1b45;border-radius:2px;margin-top:1px;display:inline-block}
+.pday li.wake{justify-content:center;font-size:8pt;color:#25378a;font-weight:800;border-top:1px dotted #25378a;padding-top:1px}
+.pday li.school{justify-content:center;font-size:8.5pt;font-weight:800;color:#555;background:repeating-linear-gradient(135deg,#eee 0 4px,#fff 4px 8px);border-radius:3px;padding:2px 0;margin:2px 0}
+.pday li.sub{font-size:7pt;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#25378a;margin-top:3px}
+.pscore{margin-top:6px;border-top:1px solid #0d1b45;padding-top:4px;font-size:9.5pt;font-weight:800;display:flex;justify-content:space-between}
+.faces{font-size:10pt}
+.psheet footer{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:10pt;font-weight:700;flex-wrap:wrap}
+@media print{@page{size:A4 landscape;margin:7mm}
+  body.printing #printview{padding:0}.noprint{display:none!important}
+  .psheet{border:0;padding:0;max-width:none;overflow:visible}
+  .pgrid{min-height:163mm;min-width:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .files-list{display:flex;flex-direction:column;gap:8px}
 .file{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
 .ficon{width:44px;height:52px;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:.66rem;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--bad);position:relative}
@@ -852,6 +885,36 @@ function openWake(){const c=S.config.day||{};const v=(t,f)=>esc(((c[t]||{})[f])|
   <p class="hint" style="grid-column:1/-1"><b>Weekends & holidays</b></p>
   <label>Wake up<input type="time" id="w-fw" step="300" value="${v("free","wake")}"></label><label>Bedtime<input type="time" id="w-fb" step="300" value="${v("free","bed")}"></label>
   <div class="btnrow" style="grid-column:1/-1"><button class="btn big" type="submit">Save</button><button class="btn ghost" type="button" data-action="close">Cancel</button></div></form>`);}
+/* ---------- printable week ---------- */
+function printDay(d){const k=ds(d),w=d.getDay(),school=isSchoolDay(d,k),cfg=dayCfg(d,k);
+  const rows=[];const add=(t,title,extra,cls)=>rows.push({t,title,extra:extra||"",cls:cls||""});
+  routineOn(k,d).forEach(r=>add(r.start,r.title,(+r.mins||15)+" min"));
+  eventsOn(k).forEach(e=>{const tm=parseTime(e.time);const ex=[];if(e.type==="task")ex.push("★ "+(+e.points||0));if(e.prize)ex.push("Prize: "+e.prize);
+    add(tm!=null?fromMin(tm):"",e.title,ex.join(" · "),"ev et-"+e.type);});
+  S.tasks.filter(t=>t.kind==="homework"&&t.due===k).forEach(t=>add("","Homework due: "+t.title,t.subject||"","ev et-homework"));
+  const pk=packFor(d);
+  if(pk&&!rows.some(r=>/pack/i.test(r.title))){const extra=[...new Set([...pk.extra,...pk.trips.flatMap(e=>e.bring)])];add(fromMin(Math.max(toMin(cfg.bed)-30,16*60)),"Pack bag & lay out clothes",extra.length?"incl. "+extra.join(", "):"","pack");}
+  rows.sort((a,b)=>(a.t||"00:00").localeCompare(b.t||"00:00"));
+  const chores=S.tasks.filter(t=>t.kind==="chore"&&t.repeat!=="once"&&applies(t,d));
+  const li=r=>`<li class="${r.cls}"><i class="box"></i><span>${r.t?`<b>${esc(r.t)}</b> `:""}${esc(r.title)}${r.extra?` <small>${esc(r.extra)}</small>`:""}</span></li>`;
+  let body=`<li class="wake"><span>Wake up ${esc(cfg.wake)}</span></li>`;
+  if(school){const before=rows.filter(r=>r.t&&r.t<SCHOOL_BLOCK[0]||!r.t),after=rows.filter(r=>r.t&&r.t>=SCHOOL_BLOCK[0]);
+    body+=before.map(li).join("")+`<li class="school"><span>School ${SCHOOL_BLOCK[0]}–${SCHOOL_BLOCK[1]}</span></li>`+after.map(li).join("");}
+  else body+=rows.map(li).join("");
+  body+=`<li class="wake"><span>Bedtime ${esc(cfg.bed)}</span></li>`;
+  if(chores.length)body+=`<li class="sub">Chores</li>`+chores.map(t=>li({t:"",title:t.title,extra:"★ "+t.points})).join("");
+  const n=rows.length+chores.length;
+  return `<div class="pday ${school?"":"free"}"><h3>${DOWL[w]} <span>${d.getDate()}.${d.getMonth()+1}.</span></h3><ul>${body}</ul>
+  <div class="pscore">Done: ____ / ${n}<span class="faces">☺ &nbsp; ☹</span></div></div>`;}
+function openPrint(){const sd=parseD(S.calSel||today()),mon=addDays(sd,-((sd.getDay()+6)%7)),sun=addDays(mon,6);
+  const lbl=`${mon.getDate()}.${mon.getMonth()+1}. – ${sun.getDate()}.${sun.getMonth()+1}.${sun.getFullYear()}`;
+  const html=`<div class="printbar noprint"><button class="btn big" data-action="do-print">Print</button><button class="btn ghost" data-action="close-print">Close</button><p class="hint">On iPhone or iPad, if nothing happens: Share → Print. Best on A4, landscape.</p></div>
+  <div class="psheet"><header><div><small>Train like Ronaldo · Hala Madrid</small><h2>Anirudh's week · ${esc(lbl)}</h2></div><div class="plegend">Tick <i class="box"></i> when you've done it · ★ = goals</div></header>
+  <div class="pgrid">${[0,1,2,3,4,5,6].map(i=>printDay(addDays(mon,i))).join("")}</div>
+  <footer><span>My best day this week: ______________</span><span>Total done: ______</span><span>Checked by Mama / Papa: ______________</span></footer></div>`;
+  let pv=$("#printview");if(!pv){pv=document.createElement("div");pv.id="printview";document.body.appendChild(pv);}
+  pv.innerHTML=html;document.body.classList.add("printing");window.scrollTo(0,0);}
+function closePrint(){const pv=$("#printview");if(pv)pv.remove();document.body.classList.remove("printing");}
 function pageCalendar(){
   const td=today();if(!S.calSel)S.calSel=td;if(!S.calMonth)S.calMonth=S.calSel.slice(0,7);
   const [y,m]=S.calMonth.split("-").map(Number),first=new Date(y,m-1,1),start=addDays(first,-((first.getDay()+6)%7));
@@ -895,6 +958,7 @@ function pageCalendar(){
     <div class="viewswitch" role="group" aria-label="Calendar view">${[["day","Daily"],["week","Weekly"],["month","Monthly"]].map(v=>{const on=v[0]==="day"?dv:v[0]==="week"?wk:!wk&&!dv;return `<button class="btn sm ${on?"":"ghost"}" data-action="cal-view" data-id="${v[0]}" aria-pressed="${on}">${v[1]}</button>`;}).join("")}${S.calSel!==td||(!wk&&!dv&&S.calMonth!==td.slice(0,7))?`<button class="btn sm ghost" data-action="cal-day" data-id="${td}">Today</button>`:""}</div>
     ${dv?`<div class="calnav"><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,-1))}" aria-label="Previous day">‹</button><h3>${esc(sd.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</h3><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,1))}" aria-label="Next day">›</button></div>
     ${dayTimeline(sd)}`:""}
+    ${wk?`<div class="dayplan-actions"><button class="btn sm ghost" data-action="print-week">Print this week</button></div>`:""}
     ${dv?"":wk?`<div class="calnav"><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,-7))}" aria-label="Previous week">‹</button><h3>${esc(weekLabel)}</h3><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,7))}" aria-label="Next week">›</button></div>
     <div class="weeklist">${weekRows}</div>`
     :`<div class="calnav"><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m-2,1))}" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h3><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m,1))}" aria-label="Next month">›</button></div>
@@ -1087,6 +1151,9 @@ document.addEventListener("click",async e=>{
     case "edit-event":{const ev=S.events.find(x=>x.id===id);if(!ev)return;if(!canEditEv(ev))return toast("Ask Mama or Papa to change this one");openEvent(ev);break;}
     case "cal-day":S.calSel=id;S.calMonth=id.slice(0,7);render();break;
     case "cal-month":S.calMonth=id;render();break;
+    case "print-week":openPrint();break;
+    case "do-print":window.print();break;
+    case "close-print":closePrint();break;
     case "add-act":if(!need())return;openAct(null);break;
     case "edit-act":{const r=S.routine.find(x=>x.id===id);if(r)openAct(r);break;}
     case "act-pick":{const t=$("#a-title"),m=$("#a-mins");if(t)t.value=el.dataset.t;if(m)m.value=el.dataset.m;break;}
