@@ -362,7 +362,7 @@ const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const STARTER_CHORES=[["Make my bed",5],["Pack my school bag",5],["Clear my plate after dinner",5],["Put my football kit in the laundry",5],["Tidy my room",10],["Brush teeth (morning + night)",5],["Help set the table",5],["Read for 20 minutes",10]];
 const STARTER_REWARDS=[["30 minutes extra iPad time",40],["Kickabout in the park with Mama or Papa",30],["Choose what's for dinner",60],["Pick the film for movie night",80],["A new football sticker pack",100]];
 
-const S={tasks:[],logs:[],rewards:[],redeems:[],config:{},db:null,user:null,myId:null,mode:"kid",parentOk:false,tab:"chores",ready:false,stale:false,offline:false,editing:null,confirmDel:null,names:{}};
+const S={tasksAll:[],rewardsAll:[],tasks:[],logs:[],rewards:[],redeems:[],config:{},db:null,user:null,myId:null,mode:"kid",parentOk:false,tab:"chores",ready:false,stale:false,offline:false,editing:null,confirmDel:null,names:{}};
 S.screen="loading";S.role=null;S.roleApplied=false;S.auth=null;S.email="";S.events=[];S.ttDay=null;S.mealMonth=null;
 const PAGES=["calendar","timetable","lunch","files"];S.files=[];S.packs=[];S.fileFilter="All";S.calSel=null;S.calMonth=null;S.calView=(()=>{try{return localStorage.getItem("md-cal-view")||"week";}catch(e){return "week";}})();
 const pageFromHash=h=>h==="dates"?"calendar":PAGES.includes(h)?h:"home";S.page=pageFromHash(location.hash.slice(1));
@@ -380,6 +380,14 @@ function toast(msg){const t=document.createElement("div");t.className="toast";t.
 function fail(e){console.error(e);const c=e&&e.code;toast(c==="resource-exhausted"?"Storage is full. Delete some old items.":c==="permission-denied"?"This login can't save changes here.":"Couldn't save. Check the connection and try again.");}
 
 /* ---------- derived ---------- */
+/* Anirudh can change the squad; parents review his changes on the desk. */
+const kidMode=()=>S.mode!=="parent";
+const snap=(x,isR)=>isR?{title:x.title,cost:x.cost}:x.kind==="homework"?{title:x.title,subject:x.subject||"",due:x.due||"",points:x.points}:{title:x.title,points:x.points,repeat:x.repeat,days:x.days||[]};
+function reviewAdd(){return kidMode()?{kidChange:"added",checked:false,changedAt:Date.now()}:{};}
+function reviewUpdate(old,isR){const D=firebase.firestore.FieldValue.delete();
+  if(!kidMode())return {kidChange:D,prev:D,checked:true};
+  if(old.kidChange==="added"&&!old.checked)return {changedAt:Date.now()};
+  return {kidChange:"changed",checked:false,changedAt:Date.now(),prev:old.prev&&!old.checked?old.prev:snap(old,isR)};}
 const logsById=()=>{const m={};S.logs.forEach(l=>m[l.id]=l);return m;};
 function applies(t,d){const w=d.getDay();if(t.repeat==="daily")return true;if(t.repeat==="weekdays")return w>=1&&w<=5;if(t.repeat==="days")return (t.days||[]).includes(w);return false;}
 const logId=(t,date)=>t.repeat==="once"?t.id+"_once":t.id+"_"+date;
@@ -439,7 +447,7 @@ function draw(){
   h+=`<section class="sechead"><h2>Today's match</h2><p>${S.mode==="parent"?"What Anirudh sees on his iPad.":"Tap “Done it!” when you finish. Mama or Papa will check it."}</p></section>
   ${renderPack()}<div class="halves">${renderHalf("chore")}${renderHalf("homework")}</div>
   <div class="lower">${renderWeek(st)}${renderShop(st)}</div>`;
-  if(S.mode==="parent") h+=renderManage();
+  h+=renderManage();
   $("#app").innerHTML=h;
   fillNames();
 }
@@ -483,15 +491,26 @@ function renderShop(st){
     ${S.mode==="kid"?`<button class="btn sm ${can?"gold":"ghost"}" data-action="redeem" data-id="${r.id}" ${can?"":"disabled"}>${can?"Swap":"Need "+(r.cost-st.balance)+" more"}</button>`:""}</div>`;}).join("");
   const p=pend.map(r=>`<div class="reward"><div class="t">${esc(r.title)}</div><span class="chip wait">Calma… waiting for OK</span></div>`).join("");
   return `<section class="half"><div class="halfhead"><h3>Trophy shop</h3><span class="count">${st.balance} to spend</span></div>
-  <div class="shop">${p}${list||`<div class="empty">${S.mode==="parent"?"Add rewards in Squad management below.":"No rewards in the shop yet. Ask Mama or Papa to add some!"}</div>`}</div></section>`;
+  <div class="shop">${p}${list||`<div class="empty">${S.mode==="parent"?"Add rewards in Squad management below.":"No rewards in the shop yet. Add some in Squad management below, or ask Mama or Papa to add some!"}</div>`}</div></section>`;
 }
 
 function renderDesk(){
   const pl=S.logs.filter(l=>l.status==="pending").sort((a,b)=>(a.submittedAt||0)-(b.submittedAt||0));
   const pr=S.redeems.filter(r=>r.status==="pending");
   const nc=S.events.filter(e=>byKid(e)&&!e.checked).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-  const n=pl.length+pr.length+nc.length;
-  const rows=nc.map(e=>`<div class="review"><div style="min-width:0"><div class="t" style="font-weight:800">${esc(e.title)}</div>
+  const kc=[...S.tasksAll.map(x=>[x,false]),...S.rewardsAll.map(x=>[x,true])].filter(([x])=>x.kidChange&&!x.checked).sort((a,b)=>(a[0].changedAt||0)-(b[0].changedAt||0));
+  const n=pl.length+pr.length+nc.length+kc.length;
+  const desc=(x,isR)=>isR?esc(x.cost)+" goals":x.kind==="homework"?esc(x.subject||"")+" · due "+(fmtDate(x.due)||"–"):repLabel(x);
+  const what=(x,isR)=>isR?"reward":x.kind==="homework"?"homework":"chore";
+  const rows=kc.map(([x,isR])=>{const k=isR?"reward":"task",c=x.kidChange;
+    const head=c==="added"?"Anirudh added a "+what(x,isR):c==="changed"?"Anirudh changed a "+what(x,isR):"Anirudh wants to remove a "+what(x,isR);
+    const btns=c==="added"?`<button class="btn ok" data-action="ok-kc" data-kind="${k}" data-id="${x.id}">Looks good</button><button class="btn ghost" data-action="${isR?"edit-r":"edit"}" data-id="${x.id}">Change</button>${delBtn(k,x.id)}`
+      :c==="changed"?`<button class="btn ok" data-action="ok-kc" data-kind="${k}" data-id="${x.id}">Looks good</button><button class="btn ghost" data-action="undo-kc" data-kind="${k}" data-id="${x.id}">Undo change</button>`
+      :`<button class="btn no" data-action="ok-kc" data-kind="${k}" data-id="${x.id}">Remove it</button><button class="btn ghost" data-action="keep-kc" data-kind="${k}" data-id="${x.id}">Keep it</button>`;
+    return `<div class="review"><div style="min-width:0"><div class="meta" style="font-size:.84rem;margin-bottom:2px"><span class="chip kid">${head}</span></div><div class="t" style="font-weight:800">${esc(x.title)}</div>
+    <div class="meta" style="font-size:.84rem;color:var(--muted)">${desc(x,isR)}</div>${c==="changed"&&x.prev?`<div class="note">Was: “${esc(x.prev.title)}” · ${desc({...x,...x.prev},isR)}</div>`:""}</div>
+    <div class="btnrow">${btns}</div></div>`;}).join("")
+   +nc.map(e=>`<div class="review"><div style="min-width:0"><div class="t" style="font-weight:800">${esc(e.title)}</div>
     <div class="meta" style="font-size:.84rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap"><span class="chip kid">New on Anirudh's calendar</span><span>${fmtDate(e.date)}</span>${e.type==="task"?`<span class="chip pts">+${esc(+e.points||0)}</span>`:`<span>${esc((ETYPES.find(x=>x[0]===e.type)||ETYPES[ETYPES.length-1])[1])}</span>`}${e.prize?`<span class="chip prize">Prize: ${esc(e.prize)}</span>`:""}</div></div>
     <div class="btnrow"><button class="btn ok" data-action="ok-ev" data-id="${e.id}">Looks good</button><button class="btn ghost" data-action="edit-event" data-id="${e.id}">Change</button>${delBtn("event",e.id)}</div></div>`).join("")
    +pl.map(l=>`<div class="review"><div style="min-width:0"><div class="t" style="font-weight:800">${esc(l.title)}</div>
@@ -506,7 +525,8 @@ function renderDesk(){
 }
 
 function renderManage(){
-  const tabs=[["chores","Chores"],["homework","Homework"],["rewards","Rewards"],["history","History"],["settings","Settings"]];
+  const tabs=[["chores","Chores"],["homework","Homework"],["rewards","Rewards"],["history","History"],["settings","Settings"]].filter(t=>!(kidMode()&&t[0]==="settings"));
+  if(kidMode()&&S.tab==="settings")S.tab="chores";
   let body="";const E=S.editing;
   if(S.tab==="chores"){
     const t=E&&E.kind==="chore"?E:{title:"",points:5,repeat:"daily",days:[]};
@@ -522,7 +542,7 @@ function renderManage(){
   } else if(S.tab==="homework"){
     const L=logsById();
     const hw=S.tasks.filter(t=>t.kind==="homework").sort((a,b)=>(b.due||"").localeCompare(a.due||""));
-    body=`<p class="hint">Anirudh can add homework himself from his iPad. You can add, edit or remove it here too.</p>
+    body=`<p class="hint">${kidMode()?"Add homework from school here. If you remove one, Mama or Papa check it first.":"Anirudh can add homework himself from his iPad. You can add, edit or remove it here too."}</p>
       <div class="btnrow"><button class="btn" data-action="add-hw">+ Add homework</button></div>
       <div class="rows">${hw.map(t=>{const l=L[t.id+"_once"];return row(t,`${esc(t.subject)} · due ${fmtDate(t.due)||"–"} · ${l?({pending:"waiting",approved:"done",rejected:"sent back"})[l.status]:"to do"}`);}).join("")||`<div class="empty">No homework yet.</div>`}</div>`;
   } else if(S.tab==="rewards"){
@@ -542,7 +562,7 @@ function renderManage(){
       <div class="row"><div><div class="t">Parent PIN</div><div class="meta">Opens the referee's desk on Anirudh's iPad.</div></div><button class="btn sm ghost" data-action="change-pin">Change PIN</button></div>
       <p class="hint">Parent logins open straight into this view. On Anirudh's login, tap “Parents” and enter the PIN.</p>`;
   }
-  return `<section class="sechead"><h2>Squad management</h2><p>Only parents see this.</p></section>
+  return `<section class="sechead"><h2>Squad management</h2><p>${kidMode()?"Add or change your chores and rewards. Mama and Papa see what you change.":"Anirudh can change these too. His changes show on the referee's desk."}</p></section>
   <div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab" role="tab" aria-selected="${S.tab===t[0]}" data-action="tab" data-id="${t[0]}">${t[1]}</button>`).join("")}</div>
   <div class="panel">${body}</div>`;
 }
@@ -956,6 +976,10 @@ document.addEventListener("click",async e=>{
     case "edit-event":{const ev=S.events.find(x=>x.id===id);if(!ev)return;if(!canEditEv(ev))return toast("Ask Mama or Papa to change this one");openEvent(ev);break;}
     case "cal-day":S.calSel=id;S.calMonth=id.slice(0,7);render();break;
     case "cal-month":S.calMonth=id;render();break;
+    case "ok-kc":case "undo-kc":case "keep-kc":{if(!need())return;const isR=el.dataset.kind==="reward",x=(isR?S.rewardsAll:S.tasksAll).find(y=>y.id===id);if(!x)return;const D=firebase.firestore.FieldValue.delete();
+      const upd={checked:true,kidChange:D,prev:D};if(a==="undo-kc"&&x.prev)Object.assign(upd,x.prev);if(a!=="ok-kc"||x.kidChange==="removed")upd.hidden=D;
+      if(a==="ok-kc"&&x.kidChange==="removed"){await S.db.doc((isR?"rewards/":"tasks/")+id).delete();toast("Removed");break;}
+      await S.db.doc((isR?"rewards/":"tasks/")+id).update(upd);toast(a==="ok-kc"?"OK":a==="undo-kc"?"Change undone":"Kept");break;}
     case "cal-view":S.calView=id;try{localStorage.setItem("md-cal-view",id);}catch(e2){}render();break;
     case "ok-ev":if(!need())return;await S.db.doc("events/"+id).update({checked:true});toast("OK, it stays on the calendar");break;
     case "edit-pack":if(!need())return;openPack();break;
@@ -1001,9 +1025,11 @@ document.addEventListener("click",async e=>{
       if(!need())return;
       if(el.dataset.kind==="file"){const f=S.files.find(x=>x.id===id);if(f&&f.path&&S.storage){try{await S.storage.ref(f.path).delete();}catch(e3){if(e3.code!=="storage/object-not-found")throw e3;}}await S.db.doc("files/"+id).delete();S.confirmDel=null;toast("Deleted");break;}
       if(el.dataset.kind==="event"){const ev=S.events.find(x=>x.id===id);if(ev&&!canEditEv(ev))return toast("Ask Mama or Papa to remove this one");const l=ev&&evLog(ev);if(l&&l.status!=="approved")await S.db.doc("logs/"+l.id).delete();}
+      if(kidMode()&&(el.dataset.kind==="task"||el.dataset.kind==="reward")){const isR=el.dataset.kind==="reward",x=(isR?S.rewardsAll:S.tasksAll).find(y=>y.id===id);
+        if(x&&!(x.kidChange==="added"&&!x.checked)){await S.db.doc((isR?"rewards/":"tasks/")+id).update({hidden:true,kidChange:"removed",checked:false,changedAt:Date.now(),...(x.prev&&!x.checked?{}:{prev:snap(x,isR)})});S.confirmDel=null;S.editing=null;toast("Removed. Mama or Papa will see it.");break;}}
       await S.db.doc(({task:"tasks/",reward:"rewards/",event:"events/"})[el.dataset.kind]+id).delete();S.confirmDel=null;toast("Deleted");break;
-    case "quick-chore":if(!need())return;await S.db.collection("tasks").add({kind:"chore",title:el.dataset.t,points:+el.dataset.p,repeat:"daily",days:[],createdAt:Date.now(),createdBy:S.myId||null});break;
-    case "quick-reward":if(!need())return;await S.db.collection("rewards").add({title:el.dataset.t,cost:+el.dataset.p,createdAt:Date.now()});break;
+    case "quick-chore":if(!need())return;await S.db.collection("tasks").add({...reviewAdd(),kind:"chore",title:el.dataset.t,points:+el.dataset.p,repeat:"daily",days:[],createdAt:Date.now(),createdBy:S.myId||null});break;
+    case "quick-reward":if(!need())return;await S.db.collection("rewards").add({...reviewAdd(),title:el.dataset.t,cost:+el.dataset.p,createdAt:Date.now()});break;
     case "who":{
       const name=id,role=el.dataset.role;
       if(role==="kid"){await setMember(name,role);break;}
@@ -1028,13 +1054,13 @@ document.addEventListener("submit",async e=>{
       const title=$("#c-title").value.trim();if(!title)return;
       const rep=$("#c-rep").value;const days=[...document.querySelectorAll("input[name=cd]:checked")].map(x=>+x.value);
       const body={kind:"chore",title,points:Math.max(1,+$("#c-pts").value||5),repeat:rep,days};
-      if(S.editing&&S.editing.kind==="chore"){await S.db.doc("tasks/"+S.editing.id).update(body);S.editing=null;toast("Saved");}
-      else{await S.db.collection("tasks").add({...body,createdAt:Date.now(),createdBy:S.myId||null});toast("Chore added");}
+      if(S.editing&&S.editing.kind==="chore"){await S.db.doc("tasks/"+S.editing.id).update({...body,...reviewUpdate(S.editing,false)});S.editing=null;toast("Saved");}
+      else{await S.db.collection("tasks").add({...body,...reviewAdd(),createdAt:Date.now(),createdBy:S.myId||null});toast("Chore added");}
       S.fresh=true;render();
     } else if(f==="reward"){
       const title=$("#r-title").value.trim();if(!title)return;const body={title,cost:Math.max(1,+$("#r-cost").value||50)};
-      if(S.editing&&S.editing.kind==="reward"){await S.db.doc("rewards/"+S.editing.id).update(body);S.editing=null;}
-      else await S.db.collection("rewards").add({...body,createdAt:Date.now()});
+      if(S.editing&&S.editing.kind==="reward"){await S.db.doc("rewards/"+S.editing.id).update({...body,...reviewUpdate(S.editing,true)});S.editing=null;}
+      else await S.db.collection("rewards").add({...body,...reviewAdd(),createdAt:Date.now(),createdBy:S.myId||null});
       toast("Saved");S.fresh=true;render();
     } else if(f==="upload"){
       await doUpload();
@@ -1077,14 +1103,14 @@ render();
   let unsubs=[],timer=null;
   S.auth.onAuthStateChanged(u=>{
     unsubs.forEach(f=>f());unsubs=[];clearTimeout(timer);
-    if(!u){S.db=null;S.myId=null;S.tasks=[];S.logs=[];S.rewards=[];S.redeems=[];S.events=[];S.files=[];S.packs=[];S.config={};S.ready=false;S.roleApplied=false;S.screen="login";render();return;}
+    if(!u){S.db=null;S.myId=null;S.tasks=[];S.tasksAll=[];S.rewardsAll=[];S.logs=[];S.rewards=[];S.redeems=[];S.events=[];S.files=[];S.packs=[];S.config={};S.ready=false;S.roleApplied=false;S.screen="login";render();return;}
     S.db=fs;S.myId=u.uid;S.email=u.email||"";S.screen="loading";render();
     timer=setTimeout(()=>{S.stale=true;render();},10000);
     const pending=new Set(["tasks","logs","rewards","redeems","events","files","packs","config"]);
     const opt={includeMetadataChanges:true};
     const got=(k,snap)=>{if(!snap.metadata.fromCache&&pending.delete(k)&&!pending.size){clearTimeout(timer);S.stale=false;}S.ready=true;if(k==="config"||S.screen==="loading"&&!pending.has("config"))applyRole();render();updSplash();};
     const err=k=>e=>{console.error(k,e);pending.delete(k);if(!pending.size)clearTimeout(timer);S.stale=false;S.ready=true;if(k==="config")applyRole();render();if(e&&e.code==="permission-denied")toast("This login isn't allowed to read the app's data.");};
-    const coll=name=>fs.collection(name).onSnapshot(opt,s=>{S[name]=s.docs.map(d=>({id:d.id,...d.data()}));got(name,s);},err(name));
+    const coll=name=>fs.collection(name).onSnapshot(opt,s=>{const all=s.docs.map(d=>({id:d.id,...d.data()}));S[name+"All"]=all;S[name]=all.filter(x=>!x.hidden);got(name,s);},err(name));
     unsubs=[coll("tasks"),coll("logs"),coll("rewards"),coll("redeems"),coll("events"),coll("files"),coll("packs"),
       fs.doc("config/main").onSnapshot(opt,s=>{S.config=s.exists?{...s.data()}:{};got("config",s);},err("config"))];
   });
