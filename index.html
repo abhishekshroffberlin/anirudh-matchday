@@ -264,7 +264,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
 .dots i,.legend i{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--muted)}
 .cday.sel .dots i{box-shadow:0 0 0 1.5px #fff}
-.dt-task{background:var(--gold)!important}.dt-exam{background:var(--bad)!important}.dt-homework{background:#2f7de1!important}.dt-trip{background:var(--good)!important}.dt-event{background:var(--rm-royal)!important}.dt-holiday{background:var(--warn)!important}.dt-other{background:var(--muted)!important}
+.dt-task{background:var(--gold)!important}.dt-exam{background:var(--bad)!important}.dt-homework{background:#2f7de1!important}.dt-trip{background:var(--good)!important}.dt-event{background:var(--rm-royal)!important}.dt-holiday{background:var(--warn)!important}.dt-other{background:var(--muted)!important}.dt-visit{background:#ff7a1a!important}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);font-weight:700}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .agi{--ac:var(--border);display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);border-left:5px solid var(--ac);text-align:left;color:var(--ink);font:inherit;width:100%}
@@ -272,7 +272,7 @@ button.agi{cursor:pointer}
 .agi .t{font-weight:800;overflow-wrap:anywhere}
 .agi .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted);margin-top:3px}
 .agi .note{font-size:.86rem;margin-top:4px}
-.et-task{--ac:var(--gold)}.et-exam{--ac:var(--bad)}.et-homework{--ac:#2f7de1}.et-trip{--ac:var(--good)}.et-event{--ac:var(--rm-royal)}.et-holiday{--ac:var(--warn)}.et-school{--ac:var(--rm-navy)}.et-lunch{--ac:#c77d2b}.et-pack{--ac:var(--gold)}
+.et-task{--ac:var(--gold)}.et-exam{--ac:var(--bad)}.et-homework{--ac:#2f7de1}.et-trip{--ac:var(--good)}.et-event{--ac:var(--rm-royal)}.et-holiday{--ac:var(--warn)}.et-school{--ac:var(--rm-navy)}.et-lunch{--ac:#c77d2b}.et-pack{--ac:var(--gold)}.et-visit{--ac:#ff7a1a}
 .agenda .halfhead h3{margin:0}
 .award{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:12px;background:var(--surface-2);border:1.5px solid var(--gold)}
 .award[hidden]{display:none}
@@ -341,7 +341,7 @@ body.printing #printview{display:block;padding:12px}
 .pday.free h3{background:#25378a}
 .pday h3 span{color:#f4c21b}
 .pday ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;flex:1}
-.pday li{display:flex;gap:5px;align-items:flex-start;font-size:9.5pt;line-height:1.22}
+.pday li{display:flex;gap:5px;align-items:flex-start;font-size:var(--pfs,9.5pt);line-height:1.22}
 .pday li small{color:#555}
 .pday li.ev span{font-weight:700}
 .pday li.pack span{font-weight:700}
@@ -405,6 +405,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding-bottom:24px}
 <div id="overlay"></div>
 
 <script src="school-data.js?v=20270101"></script>
+<script src="school-visits.js?v=20270102"></script>
 <script src="firebase-config.js?v=20261106b"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -671,7 +672,7 @@ function applyRole(){
 const TT=window.MD_TIMETABLE||{slots:[],days:{},colors:{},className:"",schoolHours:""};
 const MEALS=window.MD_MEALS||{};
 const DOWL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const ETYPES=[["task","My task (with a prize)"],["exam","Exam / test"],["homework","Big homework due"],["trip","School trip"],["event","School event"],["holiday","Holiday / no school"],["other","Other"]];
+const ETYPES=[["task","My task (with a prize)"],["visit","Gymnasium visit"],["exam","Exam / test"],["homework","Big homework due"],["trip","School trip"],["event","School event"],["holiday","Holiday / no school"],["other","Other"]];
 const toMin=s=>{const [a,b]=s.split(":").map(Number);return a*60+b;};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
 function subjStyle(s){const c=TT.colors[s];return c?`--sb:${c[0]};--sf:${c[1]}`:"";}
@@ -694,7 +695,7 @@ function briefing(){
   else{const n=nextLesson();school=n?`<b>${esc(n.subj)}</b><span>Next: ${esc(n.day)}, ${n.slot.start}</span>`:`<b>No lessons</b><span>Timetable</span>`;}
   const t=new Date(),d1=schoolDayFrom(t),m=mealFor(d1);const when=ds(d1)===ds(t)?"Today":DOWL[d1.getDay()];
   const lunch=m?`<b>${esc(m.dish)}</b><span>${when}</span>`:`<b>No menu yet</b><span>${when}</span>`;
-  const nx=S.events.filter(e=>e.type!=="task").map(e=>({...e,date:nextOcc(e,today())})).filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const nx=allEvents().filter(e=>e.type!=="task").map(e=>({...e,date:nextOcc(e,today())})).filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const date=nx?`<b>${esc(nx.title)}</b><span>${countdown(daysUntil(nx.date))}</span>`:`<b>Nothing yet</b><span>Add exams and trips</span>`;
   return `<div class="brief"><button data-action="go" data-id="timetable"><small>At school</small>${school}</button><button data-action="go" data-id="lunch"><small>Lunch</small>${lunch}</button><button data-action="go" data-id="calendar"><small>Next big date</small>${date}</button></div>`;
 }
@@ -761,11 +762,14 @@ function occursOn(e,day){if(!e.date)return false;
     case "last":return a.getDay()===b.getDay()&&b.getDate()+7>dim(b);
     case "yearly":return a.getDate()===b.getDate()&&a.getMonth()===b.getMonth();}return false;}
 function nextOcc(e,from){if(!e.repeat)return e.date>=from?e.date:null;let d=parseD(from>e.date?from:e.date);for(let i=0;i<400;i++){const k=ds(d);if(e.repeatUntil&&k>e.repeatUntil)return null;if(occursOn(e,k))return k;d=addDays(d,1);}return null;}
-function eventsOn(day){return S.events.filter(e=>occursOn(e,day)).sort((a,b)=>(a.type==="task")-(b.type==="task")||(a.time||"99").localeCompare(b.time||"99"));}
+const VISITS=(window.MD_VISITS||[]).map(v=>({id:"visit_"+v.id,type:"visit",readonly:true,date:v.date,time:v.time||"",title:(v.kind||"Open day")+": "+v.school,
+  note:[v.area,v.address].filter(Boolean).join(" · ")+(v.note?" — "+v.note:""),bring:[]}));
+const allEvents=()=>S.events.concat(VISITS);
+function eventsOn(day){return allEvents().filter(e=>occursOn(e,day)).sort((a,b)=>(a.type==="task")-(b.type==="task")||(a.time||"99").localeCompare(b.time||"99"));}
 const isHoliday=day=>eventsOn(day).some(e=>e.type==="holiday");
 const byKid=e=>e.createdRole?e.createdRole==="kid":((S.config.members||{})[e.createdBy]||{}).role==="kid";
 const evLog=(e,day)=>logsById()["ev_"+e.id+"_"+(e.repeat?(day||today()):"once")]||null;
-function canEditEv(e){if(S.mode==="parent")return true;if(!byKid(e))return false;const l=evLog(e);return !l||l.status!=="approved";}
+function canEditEv(e){if(e.readonly)return false;if(S.mode==="parent")return true;if(!byKid(e))return false;const l=evLog(e);return !l||l.status!=="approved";}
 function calTasks(){const td=today();return S.events.filter(e=>e.type==="task"&&e.date).map(e=>({id:"ev_"+e.id,title:e.title,points:+e.points||0,prize:e.prize||"",kind:"task",repeat:e.repeat?"occ":"once",due:e.repeat?td:e.date,ev:e}));}
 function lessonsLine(d){const l=TT.days[d.getDay()];if(!l)return "";return [...new Set(l)].join(" · ");}
 
@@ -838,12 +842,13 @@ const fromMin=m=>pad(Math.floor(m/60))+":"+pad(m%60);
 const isSchoolDay=(d,k)=>d.getDay()>=1&&d.getDay()<=5&&!isHoliday(k);
 function dayCfg(d,k){const c=S.config.day||{};const t=isSchoolDay(d,k)?"school":"free";return {type:t,...DAY_DEFAULT[t],...(c[t]||{})};}
 function routineOn(k,d){return S.routine.filter(r=>r.start&&(r.date?r.date===k:(r.days||[]).includes(d.getDay()))).sort((a,b)=>a.start.localeCompare(b.start));}
-const parseTime=t=>{const m=/^(\d{1,2})[:.](\d{2})/.exec(String(t||"").trim());return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:null;};
+const parseTimes=t=>[...String(t||"").matchAll(/(\d{1,2})[:.](\d{2})/g)].map(m=>+m[1]*60+ +m[2]).filter(m=>m<24*60);
+const parseTime=t=>{const a=parseTimes(t);return a.length?a[0]:null;};
 
 function dayTimeline(sd){
   const k=ds(sd),cfg=dayCfg(sd,k),school=cfg.type==="school",wake=toMin(cfg.wake),bed=toMin(cfg.bed);
   const blocks=routineOn(k,sd).map(r=>({s:toMin(r.start),e:toMin(r.start)+Math.max(5,+r.mins||15),title:r.title,cls:"act",id:r.id}));
-  eventsOn(k).forEach(e=>{const s=parseTime(e.time);if(s!=null)blocks.push({s,e:s+30,title:e.title,cls:"ev et-"+e.type,evId:e.id});});
+  eventsOn(k).forEach(e=>{const ts=parseTimes(e.time),s=ts.length?ts[0]:null;if(s!=null)blocks.push({s,e:ts[1]>s?ts[1]:s+(e.type==="visit"?90:30),title:e.title,cls:"ev et-"+e.type,evId:e.id});});
   const pk=packFor(sd);
   if(pk&&!blocks.some(b=>/pack/i.test(b.title))){const free=t=>!blocks.some(b=>b.s<t+15&&b.e>t);let s=bed-30;while(s>16*60&&!free(s))s-=5;if(!free(s))s=bed-30;blocks.push({s,e:s+15,title:"Pack bag & clothes for "+DOW[pk.next.getDay()],cls:"pack"});}
   if(school)blocks.push({s:toMin(SCHOOL_BLOCK[0]),e:toMin(SCHOOL_BLOCK[1]),title:"School",cls:"school",fixed:true});
@@ -913,7 +918,11 @@ function openPrint(){const sd=parseD(S.calSel||today()),mon=addDays(sd,-((sd.get
   <div class="pgrid">${[0,1,2,3,4,5,6].map(i=>printDay(addDays(mon,i))).join("")}</div>
   <footer><span>My best day this week: ______________</span><span>Total done: ______</span><span>Checked by Mama / Papa: ______________</span></footer></div>`;
   let pv=$("#printview");if(!pv){pv=document.createElement("div");pv.id="printview";document.body.appendChild(pv);}
-  pv.innerHTML=html;document.body.classList.add("printing");window.scrollTo(0,0);}
+  pv.innerHTML=html;document.body.classList.add("printing");window.scrollTo(0,0);
+  // shrink the text until the week fits one A4 landscape page (~1070 x 730 px at 96 dpi)
+  const sh=pv.querySelector(".psheet"),w0=sh.style.width;sh.style.width="1070px";
+  for(const f of [9.5,9,8.5,8,7.5,7]){sh.style.setProperty("--pfs",f+"pt");if(sh.scrollHeight<=730)break;}
+  sh.style.width=w0;}
 function closePrint(){const pv=$("#printview");if(pv)pv.remove();document.body.classList.remove("printing");}
 function pageCalendar(){
   const td=today();if(!S.calSel)S.calSel=td;if(!S.calMonth)S.calMonth=S.calSel.slice(0,7);
@@ -940,7 +949,7 @@ function pageCalendar(){
     day+=`<div class="agi et-pack"><div style="min-width:0"><div class="t">Evening: pack the bag for ${DOWL[pk.next.getDay()]}</div><div class="meta"><span>${pk.items.length} things</span>${extra.length?`<span>including ${extra.map(esc).join(", ")}</span>`:""}</div></div>${S.calSel===td?`<button class="btn sm" data-action="go" data-id="home">Pack now</button>`:""}</div>`;}
   const agenda=evs.map(e=>evCard(e,S.calSel)).join("")+hw+day;
   const tmr=ds(addDays(parseD(td),1));
-  const soon=S.events.map(e=>({...e,date:nextOcc(e,tmr)})).filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  const soon=allEvents().map(e=>({...e,date:nextOcc(e,tmr)})).filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
   const label=sd.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   const wk=S.calView==="week",dv=!wk&&S.calView!=="month";
   const mon=addDays(sd,-((sd.getDay()+6)%7)),sun=addDays(mon,6);
@@ -963,7 +972,7 @@ function pageCalendar(){
     <div class="weeklist">${weekRows}</div>`
     :`<div class="calnav"><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m-2,1))}" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h3><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m,1))}" aria-label="Next month">›</button></div>
     <div class="calgrid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span class="dow">${d}</span>`).join("")}${cells}</div>`}
-    <div class="legend" ${dv?"hidden":""}><span><i class="dt-task"></i>My task</span><span><i class="dt-exam"></i>Exam</span><span><i class="dt-homework"></i>Homework</span><span><i class="dt-trip"></i>Trip</span><span><i class="dt-event"></i>Event</span><span><i class="dt-holiday"></i>No school</span></div>
+    <div class="legend" ${dv?"hidden":""}><span><i class="dt-task"></i>My task</span><span><i class="dt-exam"></i>Exam</span><span><i class="dt-homework"></i>Homework</span><span><i class="dt-trip"></i>Trip</span><span><i class="dt-event"></i>Event</span><span><i class="dt-holiday"></i>No school</span><span><i class="dt-visit"></i>Gymnasium visit</span></div>
   </div>
   <div class="panel agenda"><div class="halfhead"><h3>${esc(label)}${S.calSel===td?" · Today":""}</h3></div>
     <div class="rows">${agenda||`<div class="empty">${w%6===0?"Weekend! Nothing planned.":"Nothing planned."}</div>`}</div>
@@ -976,7 +985,7 @@ function openEvent(ev,date){const kid=S.mode!=="parent";
   const isT=x.type==="task",max=kid?30:100;
   sheet(`<h2>${ev?"Edit":"Add to the calendar"}</h2><form class="form" data-form="event" style="grid-template-columns:1fr 1fr" ${ev?`data-id="${ev.id}"`:""}>
   <label style="grid-column:1/-1">What is it?<input type="text" id="e-title" required maxlength="100" value="${esc(x.title)}" placeholder="${kid?"e.g. Practise piano for 20 minutes":"e.g. Maths test: times tables"}"></label>
-  <label>Type<select id="e-type">${ETYPES.map(t=>`<option value="${t[0]}" ${x.type===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></label>
+  <label>Type<select id="e-type">${ETYPES.filter(t=>t[0]!=="visit").map(t=>`<option value="${t[0]}" ${x.type===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></label>
   <label>Date<input type="date" id="e-date" required value="${esc(x.date)}"></label>
   <div id="e-award" class="award" style="grid-column:1/-1" ${isT?"":"hidden"}>
     <label>Goals when done<input type="number" id="e-pts" min="0" max="${max}" value="${esc(x.points??5)}"></label>
@@ -1159,7 +1168,7 @@ document.addEventListener("click",async e=>{
     case "act-pick":{const t=$("#a-title"),m=$("#a-mins");if(t)t.value=el.dataset.t;if(m)m.value=el.dataset.m;break;}
     case "del-act":if(!need())return;await S.db.doc("routine/"+id).delete();closeSheet();toast("Removed from your day");break;
     case "edit-wake":if(!need())return;openWake();break;
-    case "cal-ev-open":{const ev=S.events.find(x=>x.id===id);if(ev&&canEditEv(ev))openEvent(ev);else if(ev)toast(ev.title+(ev.time?" · "+ev.time:""));break;}
+    case "cal-ev-open":{const ev=allEvents().find(x=>x.id===id);if(ev&&canEditEv(ev))openEvent(ev);else if(ev)toast(ev.title+(ev.time?" · "+ev.time:""));break;}
     case "sample-day":{if(!need())return;if(S.routine.length)return;for(const [t,st,m] of SAMPLE_DAY)await S.db.collection("routine").add({title:t,start:st,mins:m,days:[1,2,3,4,5],date:"",createdAt:Date.now(),createdBy:S.myId||null,createdRole:S.mode==="parent"?"parent":"kid"});toast("Sample day added. Change anything you like!");break;}
     case "price-r":{if(!need())return;const c=Math.round(+(($("#rp-"+id)||{}).value||0));if(!(c>=1))return toast("Set a price in goals first");const D=firebase.firestore.FieldValue.delete();
       await S.db.doc("rewards/"+id).update({cost:c,proposed:D,kidChange:D,prev:D,checked:true});toast("In the shop for "+c+" goals");break;}
