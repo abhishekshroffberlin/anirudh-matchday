@@ -241,6 +241,50 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .chip.cd{background:var(--surface);border:1.5px solid var(--border);color:var(--ink)}
 .chip.cd.soon{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
 @media (max-width:480px){.event{grid-template-columns:52px 1fr}.event .chip.cd{grid-column:2;justify-self:start}}
+.chip.prize{background:var(--good-bg);color:var(--good);white-space:normal}
+.chip.kid{background:var(--rm-royal);color:#fff}
+.review .reason .ptsedit{flex-direction:row;align-items:center;gap:6px}
+.review .reason .ptsedit input{flex:none;width:76px}
+.calwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:820px){.calwrap{grid-template-columns:1fr}}
+.calnav{display:flex;align-items:center;gap:8px}
+.calnav h3{flex:1;margin:0;text-align:center;font-family:var(--display);font-size:1.35rem}
+.calnav .btn{min-width:40px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calgrid .dow{text-align:center;font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:2px 0}
+.cday{aspect-ratio:1/1;min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 2px 4px;border-radius:10px;border:1.5px solid transparent;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer}
+.cday b{font-family:var(--display);font-size:1.05rem;line-height:1}
+.cday.we{background:transparent}
+.cday.out{opacity:.38}
+.cday.hol{background:var(--warn-bg)}
+.cday.today{border-color:var(--gold)}
+.cday.today b{color:var(--rm-royal)}
+.cday.sel{background:var(--rm-btn);color:#fff;border-color:var(--rm-btn)}
+.cday.sel b{color:#fff}
+.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.dots i,.legend i{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--muted)}
+.cday.sel .dots i{box-shadow:0 0 0 1.5px #fff}
+.dt-task{background:var(--gold)!important}.dt-exam{background:var(--bad)!important}.dt-homework{background:#2f7de1!important}.dt-trip{background:var(--good)!important}.dt-event{background:var(--rm-royal)!important}.dt-holiday{background:var(--warn)!important}.dt-other{background:var(--muted)!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.agi{--ac:var(--border);display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);border-left:5px solid var(--ac);text-align:left;color:var(--ink);font:inherit;width:100%}
+button.agi{cursor:pointer}
+.agi .t{font-weight:800;overflow-wrap:anywhere}
+.agi .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted);margin-top:3px}
+.agi .note{font-size:.86rem;margin-top:4px}
+.et-task{--ac:var(--gold)}.et-exam{--ac:var(--bad)}.et-homework{--ac:#2f7de1}.et-trip{--ac:var(--good)}.et-event{--ac:var(--rm-royal)}.et-holiday{--ac:var(--warn)}.et-school{--ac:var(--rm-navy)}.et-lunch{--ac:#c77d2b}.et-pack{--ac:var(--gold)}
+.agenda .halfhead h3{margin:0}
+.award{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:12px;background:var(--surface-2);border:1.5px solid var(--gold)}
+.award[hidden]{display:none}
+label .sub{font-weight:600;font-size:.74rem}
+.packcard{border:2px solid var(--gold)}
+.packcard.approved{border-color:var(--good)}
+.packlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.packitem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--ink);font:inherit;font-weight:800;text-align:left;cursor:pointer;min-height:48px}
+.packitem .ball{width:28px;height:28px}
+.packitem.on{background:var(--good-bg);border-color:transparent}
+.packitem.on .ball{color:var(--good)}
+.packitem:disabled{cursor:default;opacity:.85}
 .files-list{display:flex;flex-direction:column;gap:8px}
 .file{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
 .ficon{width:44px;height:52px;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:.66rem;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--bad);position:relative}
@@ -279,10 +323,10 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding-bottom:24px}
 <main><div class="wrap" id="app"></div></main>
 <nav class="tabbar" id="tabbar" hidden aria-label="Pages">
   <button data-action="go" data-id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z" fill="currentColor"/></svg>Matchday</button>
-  <button data-action="go" data-id="timetable"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9 9.5v11M15 9.5v11M8 2.5v4M16 2.5v4"/></svg>Timetable</button>
+  <button data-action="go" data-id="calendar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/><circle cx="8.5" cy="14" r="1" fill="currentColor"/><circle cx="12" cy="14" r="1" fill="currentColor"/><circle cx="15.5" cy="14" r="1" fill="currentColor"/><circle cx="8.5" cy="17.5" r="1" fill="currentColor"/></svg>Calendar</button>
+  <button data-action="go" data-id="timetable"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M8 10v4M8 16v4"/></svg>Timetable</button>
   <button data-action="go" data-id="lunch"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M17 21V3c-2.5 1-4 4-4 8h4"/></svg>Lunch</button>
   <button data-action="go" data-id="files"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>Files</button>
-  <button data-action="go" data-id="dates"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Dates</button>
 </nav>
 
 <footer>Every chore and every homework is a goal. Score them all, number 7! Hala Madrid! · A fan theme, not an official Ronaldo product.</footer>
@@ -304,7 +348,8 @@ const STARTER_REWARDS=[["30 minutes extra iPad time",40],["Kickabout in the park
 
 const S={tasks:[],logs:[],rewards:[],redeems:[],config:{},db:null,user:null,myId:null,mode:"kid",parentOk:false,tab:"chores",ready:false,stale:false,offline:false,editing:null,confirmDel:null,names:{}};
 S.screen="loading";S.role=null;S.roleApplied=false;S.auth=null;S.email="";S.events=[];S.ttDay=null;S.mealMonth=null;
-const PAGES=["timetable","lunch","dates","files"];S.files=[];S.fileFilter="All";S.page=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+const PAGES=["calendar","timetable","lunch","files"];S.files=[];S.packs=[];S.fileFilter="All";S.calSel=null;S.calMonth=null;
+const pageFromHash=h=>h==="dates"?"calendar":PAGES.includes(h)?h:"home";S.page=pageFromHash(location.hash.slice(1));
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -324,11 +369,12 @@ function applies(t,d){const w=d.getDay();if(t.repeat==="daily")return true;if(t.
 const logId=(t,date)=>t.repeat==="once"?t.id+"_once":t.id+"_"+date;
 function todayItems(kind){
   const d=new Date(),td=today(),L=logsById();
-  return S.tasks.filter(t=>t.kind===kind).filter(t=>{
-    if(t.repeat==="once"){const l=L[logId(t,td)];return !l||l.status!=="approved"||l.approvedOn===td;}
+  const src=kind==="task"?calTasks():S.tasks.filter(t=>t.kind===kind);
+  return src.filter(t=>{
+    if(t.repeat==="once"){const l=L[logId(t,td)];if(kind==="task"&&t.due>td&&!l)return false;return !l||l.status!=="approved"||l.approvedOn===td;}
     return applies(t,d);
   }).map(t=>({t,log:L[logId(t,td)]||null})).sort((a,b)=>{
-    if(kind==="homework")return (a.t.due||"9999").localeCompare(b.t.due||"9999");
+    if(kind!=="chore")return (a.t.due||"9999").localeCompare(b.t.due||"9999");
     return (a.t.createdAt||0)-(b.t.createdAt||0);
   });
 }
@@ -359,7 +405,7 @@ function draw(){
   $("#dateline").dataset.day=today();
   $("#dateline").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   $("#modebtn").textContent=S.mode==="parent"?"Anirudh's view":"Parents";
-  const doneToday=[...todayItems("chore"),...todayItems("homework")];
+  const doneToday=todayAll();
   const nDone=doneToday.filter(x=>x.log&&x.log.status==="approved").length;
   $("#board").innerHTML=`
     <div class="cell"><div class="k">Goals to spend</div><div class="v gold">${st.balance}</div><div class="s">${st.earned} scored all season</div></div>
@@ -369,13 +415,13 @@ function draw(){
   if(S.screen){$("#modebtn").hidden=true;$("#tabbar").hidden=true;$("#app").innerHTML=screenHtml();return;}
   $("#modebtn").hidden=false;$("#tabbar").hidden=false;$("#board").hidden=S.page!=="home";
   document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.id===S.page?"page":"false"));
-  if(S.page!=="home"){$("#app").innerHTML=(S.stale?`<div class="notice">Still connecting. What you see may be out of date.</div>`:"")+(S.page==="timetable"?pageTimetable():S.page==="lunch"?pageLunch():S.page==="files"?pageFiles():pageDates());fillNames();return;}
+  if(S.page!=="home"){$("#app").innerHTML=(S.stale?`<div class="notice">Still connecting. What you see may be out of date.</div>`:"")+(S.page==="timetable"?pageTimetable():S.page==="lunch"?pageLunch():S.page==="files"?pageFiles():pageCalendar());fillNames();return;}
   let h="";
   if(S.stale) h+=`<div class="notice">Still connecting. What you see may be out of date.</div>`;
   if(S.mode==="parent") h+=renderDesk();
   h+=briefing();
   h+=`<section class="sechead"><h2>Today's match</h2><p>${S.mode==="parent"?"What Anirudh sees on his iPad.":"Tap “Done it!” when you finish. Mama or Papa will check it."}</p></section>
-  <div class="halves">${renderHalf("chore")}${renderHalf("homework")}</div>
+  ${renderPack()}<div class="halves">${renderHalf("chore")}${renderHalf("homework")}</div>
   <div class="lower">${renderWeek(st)}${renderShop(st)}</div>`;
   if(S.mode==="parent") h+=renderManage();
   $("#app").innerHTML=h;
@@ -383,12 +429,13 @@ function draw(){
 }
 
 function renderHalf(kind){
-  const items=todayItems(kind);const isHw=kind==="homework";
+  const isHw=kind==="homework";const items=isHw?todayItems(kind):[...todayItems("chore"),...todayItems("task")];
   const done=items.filter(x=>x.log&&x.log.status==="approved").length;
   let list=items.map(({t,log})=>{
     const s=log?log.status:"todo";const td=today();
     let chips=`<span class="chip pts">+${esc(t.points)}</span>`;
     if(isHw) chips+=`<span class="chip sub sub-${esc(t.subject)}">${esc(t.subject||"Other")}</span>`;
+    if(t.kind==="task"){chips+=`<span class="chip etype">My task</span>`;if(t.prize)chips+=`<span class="chip prize">Prize: ${esc(t.prize)}</span>`;if(t.due<td&&s!=="approved")chips+=`<span class="chip late">From ${fmtDate(t.due)}</span>`;}
     if(isHw&&t.due&&s!=="approved") chips+= t.due<td?`<span class="chip late">Late: was due ${fmtDate(t.due)}</span>`:`<span>Due ${t.due===td?"today":fmtDate(t.due)}</span>`;
     let right="",note="";
     if(s==="todo") right=`<button class="btn big" data-action="submit" data-id="${t.id}">Done it!</button>`;
@@ -397,10 +444,10 @@ function renderHalf(kind){
     else if(s==="rejected"){right=`<button class="btn big gold" data-action="submit" data-id="${t.id}">Try again</button>`;note=`<div class="note"><span class="chip no">Offside</span> ${esc(log.reviewNote||"Not quite finished yet.")}</div>`;}
     return `<div class="item ${s}">${s==="approved"?CHECKBALL:s==="pending"?fig("calma","ball"):BALL}<div style="min-width:0"><div class="t">${esc(t.title)}</div><div class="meta">${chips}</div>${note}</div>${right}</div>`;
   }).join("");
-  if(!items.length) list=`<div class="empty">${!S.ready?"Loading…":isHw?"No homework right now. Got some from school? Add it below.":S.mode==="parent"?"No chores yet. Add some in Squad management below.":"No chores today. Practise your free kicks!"}</div>`;
-  return `<section class="half"><div class="halfhead"><h3>${isHw?"Second half · Homework":"First half · Chores"}</h3><span class="count">${done}/${items.length}</span></div>
+  if(!items.length) list=`<div class="empty">${!S.ready?"Loading…":isHw?"No homework right now. Got some from school? Add it below.":S.mode==="parent"?"No chores or tasks today. Add chores in Squad management, or tasks in the Calendar.":"No chores today. Practise your free kicks!"}</div>`;
+  return `<section class="half"><div class="halfhead"><h3>${isHw?"Second half · Homework":"First half · Chores & tasks"}</h3><span class="count">${done}/${items.length}</span></div>
   <div class="list">${list}</div>
-  ${isHw?`<button class="btn ghost" data-action="add-hw">+ Add homework from school</button>`:""}</section>`;
+  ${isHw?`<button class="btn ghost" data-action="add-hw">+ Add homework from school</button>`:`<button class="btn ghost" data-action="add-event">+ Add a task to my calendar</button>`}</section>`;
 }
 
 function renderWeek(st){
@@ -426,16 +473,20 @@ function renderShop(st){
 function renderDesk(){
   const pl=S.logs.filter(l=>l.status==="pending").sort((a,b)=>(a.submittedAt||0)-(b.submittedAt||0));
   const pr=S.redeems.filter(r=>r.status==="pending");
-  const n=pl.length+pr.length;
-  const rows=pl.map(l=>`<div class="review"><div style="min-width:0"><div class="t" style="font-weight:800">${esc(l.title)}</div>
-    <div class="meta" style="font-size:.84rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap"><span class="chip pts">+${esc(l.points)}</span>${l.kind==="homework"?`<span class="chip sub sub-${esc(l.subject)}">${esc(l.subject)}</span>`:"<span>Chore</span>"}<span>${fmtDate(l.date)}</span></div>
+  const nc=S.events.filter(e=>byKid(e)&&!e.checked).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const n=pl.length+pr.length+nc.length;
+  const rows=nc.map(e=>`<div class="review"><div style="min-width:0"><div class="t" style="font-weight:800">${esc(e.title)}</div>
+    <div class="meta" style="font-size:.84rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap"><span class="chip kid">New on Anirudh's calendar</span><span>${fmtDate(e.date)}</span>${e.type==="task"?`<span class="chip pts">+${esc(+e.points||0)}</span>`:`<span>${esc((ETYPES.find(x=>x[0]===e.type)||ETYPES[ETYPES.length-1])[1])}</span>`}${e.prize?`<span class="chip prize">Prize: ${esc(e.prize)}</span>`:""}</div></div>
+    <div class="btnrow"><button class="btn ok" data-action="ok-ev" data-id="${e.id}">Looks good</button><button class="btn ghost" data-action="edit-event" data-id="${e.id}">Change</button>${delBtn("event",e.id)}</div></div>`).join("")
+   +pl.map(l=>`<div class="review"><div style="min-width:0"><div class="t" style="font-weight:800">${esc(l.title)}</div>
+    <div class="meta" style="font-size:.84rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap"><span class="chip pts">+${esc(l.points)}</span>${l.kind==="homework"?`<span class="chip sub sub-${esc(l.subject)}">${esc(l.subject)}</span>`:`<span>${l.kind==="task"?"Calendar task":l.kind==="pack"?"Kit bag":"Chore"}</span>`}<span>${fmtDate(l.date)}</span>${l.prize?`<span class="chip prize">Prize: ${esc(l.prize)}</span>`:""}</div>
     ${l.note?`<div class="note" style="margin-top:4px">Anirudh: “${esc(l.note)}”</div>`:""}</div>
     <div class="btnrow"><button class="btn ok" data-action="approve" data-id="${l.id}">Approve</button><button class="btn ghost" data-action="reject" data-id="${l.id}">Reject</button></div>
-    <div class="reason"><input type="text" id="rn-${l.id}" placeholder="Optional note for Anirudh (e.g. Great handwriting!)" maxlength="140"></div></div>`).join("")
+    <div class="reason"><label class="ptsedit">Goals<input type="number" id="pt-${l.id}" min="0" max="200" value="${esc(+l.points||0)}"></label><input type="text" id="rn-${l.id}" placeholder="Optional note for Anirudh (e.g. Great handwriting!)" maxlength="140"></div></div>`).join("")
    +pr.map(r=>`<div class="review"><div><div style="font-weight:800">Reward: ${esc(r.title)}</div><span class="chip pts">${esc(r.cost)} goals</span></div>
     <div class="btnrow"><button class="btn ok" data-action="approve-r" data-id="${r.id}">Approve</button><button class="btn ghost" data-action="reject-r" data-id="${r.id}">Reject</button></div></div>`).join("");
   return `<section class="desk"><div class="sechead"><h2>Referee's desk</h2><p>${n?n+" waiting for a decision":"All caught up"}</p></div>
-  ${rows||`<div class="empty">Nothing to check. When Anirudh taps “Done it!”, it shows up here.</div>`}</section>`;
+  ${rows||`<div class="empty">Nothing to check. When Anirudh taps “Done it!” or adds to his calendar, it shows up here.</div>`}</section>`;
 }
 
 function renderManage(){
@@ -521,7 +572,7 @@ function applyRole(){
 const TT=window.MD_TIMETABLE||{slots:[],days:{},colors:{},className:"",schoolHours:""};
 const MEALS=window.MD_MEALS||{};
 const DOWL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const ETYPES=[["exam","Exam / test"],["homework","Big homework due"],["trip","School trip"],["event","School event"],["holiday","Holiday / no school"],["other","Other"]];
+const ETYPES=[["task","My task (with a prize)"],["exam","Exam / test"],["homework","Big homework due"],["trip","School trip"],["event","School event"],["holiday","Holiday / no school"],["other","Other"]];
 const toMin=s=>{const [a,b]=s.split(":").map(Number);return a*60+b;};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
 function subjStyle(s){const c=TT.colors[s];return c?`--sb:${c[0]};--sf:${c[1]}`:"";}
@@ -544,9 +595,9 @@ function briefing(){
   else{const n=nextLesson();school=n?`<b>${esc(n.subj)}</b><span>Next: ${esc(n.day)}, ${n.slot.start}</span>`:`<b>No lessons</b><span>Timetable</span>`;}
   const t=new Date(),d1=schoolDayFrom(t),m=mealFor(d1);const when=ds(d1)===ds(t)?"Today":DOWL[d1.getDay()];
   const lunch=m?`<b>${esc(m.dish)}</b><span>${when}</span>`:`<b>No menu yet</b><span>${when}</span>`;
-  const nx=S.events.filter(e=>daysUntil(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const nx=S.events.filter(e=>e.type!=="task"&&daysUntil(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const date=nx?`<b>${esc(nx.title)}</b><span>${countdown(daysUntil(nx.date))}</span>`:`<b>Nothing yet</b><span>Add exams and trips</span>`;
-  return `<div class="brief"><button data-action="go" data-id="timetable"><small>At school</small>${school}</button><button data-action="go" data-id="lunch"><small>Lunch</small>${lunch}</button><button data-action="go" data-id="dates"><small>Next big date</small>${date}</button></div>`;
+  return `<div class="brief"><button data-action="go" data-id="timetable"><small>At school</small>${school}</button><button data-action="go" data-id="lunch"><small>Lunch</small>${lunch}</button><button data-action="go" data-id="calendar"><small>Next big date</small>${date}</button></div>`;
 }
 
 function pageTimetable(){
@@ -588,27 +639,132 @@ function pageLunch(){
   <div class="panel"><div class="meallist">${list||`<div class="empty">No menu for this month yet.</div>`}</div>${M&&M.note?`<p class="hint">${esc(M.note)}</p>`:""}</div>`;
 }
 
-function pageDates(){
-  const ev=S.events.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date));
-  const up=ev.filter(e=>daysUntil(e.date)>=0),past=ev.filter(e=>daysUntil(e.date)<0).reverse();
-  const card=e=>{const n=daysUntil(e.date);const [y,mo,da]=e.date.split("-").map(Number);const dt=new Date(y,mo-1,da);const ty=(ETYPES.find(x=>x[0]===e.type)||ETYPES[5]);
-    return `<div class="event et-${esc(ty[0])} ${n<0?"past":""}"><div class="edate"><b>${da}</b><span>${dt.toLocaleDateString("en-GB",{month:"short"})}</span><small>${DOW[dt.getDay()]}</small></div>
-    <div style="min-width:0"><div class="t">${esc(e.title)}</div><div class="meta"><span class="chip etype">${esc(ty[1])}</span>${e.subject?`<span class="chip sub">${esc(e.subject)}</span>`:""}${e.time?`<span>${esc(e.time)}</span>`:""}</div>${e.note?`<div class="note">${esc(e.note)}</div>`:""}
-    ${S.mode==="parent"?`<div class="btnrow" style="margin-top:8px"><button class="btn sm ghost" data-action="edit-event" data-id="${e.id}">Edit</button>${delBtn("event",e.id)}</div>`:""}</div>
-    <span class="chip cd ${n>=0&&n<=2?"soon":""}">${countdown(n)}</span></div>`;};
-  return `<section class="sechead"><h2>Important dates</h2><button class="btn" data-action="add-event">+ Add a date</button></section>
-  <div class="panel"><div class="rows">${up.map(card).join("")||`<div class="empty">${S.ready?"Nothing coming up. Add exams, trips and school events with “+ Add a date”.":"Loading…"}</div>`}</div></div>
-  ${past.length?`<details class="panel"><summary style="font-weight:800;cursor:pointer">Past dates (${past.length})</summary><div class="rows" style="margin-top:10px">${past.map(card).join("")}</div></details>`:""}`;
+/* ---------- calendar ---------- */
+const parseD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const lines=v=>String(v||"").split(/\n|,/).map(s=>s.trim()).filter(Boolean).slice(0,20);
+function eventsOn(day){return S.events.filter(e=>e.date&&e.date<=day&&(e.end&&e.end>e.date?e.end:e.date)>=day).sort((a,b)=>(a.type==="task")-(b.type==="task")||(a.time||"99").localeCompare(b.time||"99"));}
+const isHoliday=day=>eventsOn(day).some(e=>e.type==="holiday");
+const byKid=e=>e.createdRole?e.createdRole==="kid":((S.config.members||{})[e.createdBy]||{}).role==="kid";
+const evLog=e=>logsById()["ev_"+e.id+"_once"]||null;
+function canEditEv(e){if(S.mode==="parent")return true;if(!byKid(e))return false;const l=evLog(e);return !l||l.status!=="approved";}
+function calTasks(){return S.events.filter(e=>e.type==="task"&&e.date).map(e=>({id:"ev_"+e.id,title:e.title,points:+e.points||0,prize:e.prize||"",kind:"task",repeat:"once",due:e.date,ev:e}));}
+function lessonsLine(d){const l=TT.days[d.getDay()];if(!l)return "";return [...new Set(l)].join(" · ");}
+
+/* ---------- kit bag (daily packing) ---------- */
+const PACK_DEFAULT={base:["Pencil case","Water bottle","Homework folder","Snack box"],days:{1:[],2:["Library book"],3:[],4:["Sports kit","Piano book"],5:[]},points:5};
+const CLOTHES="Clothes for tomorrow laid out";
+function packCfg(){const p=S.config.packing||{};const days={};[1,2,3,4,5].forEach(w=>{const v=p.days&&p.days[w];days[w]=Array.isArray(v)?v:PACK_DEFAULT.days[w];});
+  return {base:Array.isArray(p.base)?p.base:PACK_DEFAULT.base,days,points:p.points!=null?+p.points:PACK_DEFAULT.points};}
+// The evening of `evening` (Sun–Thu) is for packing for the next school day.
+function packFor(evening){const w=evening.getDay();if(w>4)return null;
+  const nx=addDays(evening,1),nd=ds(nx);if(isHoliday(nd))return null;
+  const c=packCfg();const raw=[CLOTHES,...c.base,...(c.days[nx.getDay()]||[])];
+  const trips=eventsOn(nd).filter(e=>(e.bring||[]).length);trips.forEach(e=>e.bring.forEach(b=>raw.push(b)));
+  const seen=new Set(),items=[];raw.forEach(s=>{s=String(s).trim();const k=s.toLowerCase();if(s&&!seen.has(k)){seen.add(k);items.push(s);}});
+  return {next:nx,nd,items,points:c.points,extra:c.days[nx.getDay()]||[],trips};}
+const packKey=s=>s.toLowerCase().replace(/[.~*\/\[\]`]/g,"_");
+const packTicks=nd=>(S.packs.find(p=>p.id===nd)||{}).ticked||{};
+function packTask(){const p=packFor(new Date());if(!p)return null;return {id:"pack",title:"Pack my bag & clothes for "+DOWL[p.next.getDay()],points:p.points,kind:"pack",repeat:"daily",pack:p};}
+function findTask(id){return S.tasks.find(x=>x.id===id)||calTasks().find(x=>x.id===id)||(id==="pack"?packTask():null);}
+function todayAll(){const a=[...todayItems("chore"),...todayItems("task"),...todayItems("homework")];const p=packTask();if(p)a.push({t:p,log:logsById()[logId(p,today())]||null});return a;}
+
+function renderPack(){const t=packTask();if(!t)return "";const p=t.pack,td=today();
+  const log=logsById()[logId(t,td)]||null,s=log?log.status:"todo",tk=packTicks(p.nd);
+  const n=p.items.filter(i=>tk[packKey(i)]).length,all=n===p.items.length,locked=s==="pending"||s==="approved";
+  const why=[...p.extra.map(x=>esc(x)),...p.trips.map(e=>"things for "+esc(e.title))];
+  let act;
+  if(s==="pending")act=`<span class="chip wait">Calma! Ref is checking</span>`;
+  else if(s==="approved")act=`<span class="chip ok">SIUUU! Bag packed</span>`;
+  else act=`<button class="btn big ${s==="rejected"?"gold":""}" data-action="submit" data-id="pack" ${all?"":"disabled"}>${all?(s==="rejected"?"Try again":"Bag packed! Done it!"):"Tick everything first"}</button>`;
+  return `<section class="half packcard ${s}"><div class="halfhead"><h3>Tonight's kit bag · for ${DOWL[p.next.getDay()]}</h3><span class="count">${n}/${p.items.length}</span></div>
+  <p class="hint">${DOWL[p.next.getDay()]}: ${esc(lessonsLine(p.next))||"school day"}.${why.length?` <b>Don't forget: ${why.join(", ")}.</b>`:""}</p>
+  <div class="packlist">${p.items.map(i=>{const k=packKey(i),on=!!tk[k];return `<button class="packitem ${on?"on":""}" data-action="pack-tick" data-id="${esc(k)}" aria-pressed="${on}" ${locked?"disabled":""}>${on?CHECKBALL:BALL}<span>${esc(i)}</span></button>`;}).join("")}</div>
+  ${s==="rejected"?`<div class="note"><span class="chip no">Offside</span> ${esc(log.reviewNote||"Check the bag again.")}</div>`:""}
+  <div class="btnrow">${act}<span class="chip pts">+${esc(p.points)}</span><button class="btn sm ghost" data-action="edit-pack">Edit lists</button></div></section>`;
 }
-function openEvent(ev){const x=ev||{title:"",date:"",type:"exam",subject:"",time:"",note:""};
-  sheet(`<h2>${ev?"Edit date":"New important date"}</h2><form class="form" data-form="event" style="grid-template-columns:1fr 1fr" ${ev?`data-id="${ev.id}"`:""}>
-  <label style="grid-column:1/-1">What is it?<input type="text" id="e-title" required maxlength="100" value="${esc(x.title)}" placeholder="e.g. Maths test: times tables"></label>
-  <label>Date<input type="date" id="e-date" required value="${esc(x.date)}"></label>
-  <label>Time (optional)<input type="text" id="e-time" maxlength="20" value="${esc(x.time)}" placeholder="e.g. 09:00"></label>
+function openPack(){const c=packCfg();
+  sheet(`<h2>Kit bag lists</h2><p class="hint">One thing per line. A day's list gets packed the evening before.</p>
+  <form class="form" data-form="pack" style="grid-template-columns:1fr 1fr">
+  <label style="grid-column:1/-1">Every school day<textarea id="pk-base" rows="4">${esc(c.base.join("\n"))}</textarea></label>
+  ${[1,2,3,4,5].map(w=>`<label>${DOWL[w]} <span class="sub">packed ${DOWL[w-1]} evening</span><textarea id="pk-${w}" rows="3" placeholder="${w===4?"e.g. Piano book":"Nothing extra"}">${esc((c.days[w]||[]).join("\n"))}</textarea></label>`).join("")}
+  ${S.mode==="parent"?`<label>Goals for a packed bag<input type="number" id="pk-pts" min="0" max="50" value="${esc(c.points)}"></label>`:""}
+  <p class="hint" style="grid-column:1/-1">“${CLOTHES}” is always on the list. Things to bring for a calendar item, like a trip, are added on the evening before.</p>
+  <div class="btnrow" style="grid-column:1/-1"><button class="btn big" type="submit">Save lists</button><button class="btn ghost" type="button" data-action="close">Cancel</button></div></form>`);}
+
+function evStatus(e){const l=evLog(e),s=l?l.status:"todo",id="ev_"+e.id;
+  if(s==="todo")return `<button class="btn" data-action="submit" data-id="${id}">Done it!</button>`;
+  if(s==="pending")return `<span class="chip wait">Calma! Ref is checking</span>`;
+  if(s==="approved")return `<span class="chip ok">SIUUU!</span>`;
+  return `<button class="btn gold" data-action="submit" data-id="${id}">Try again</button>`;}
+function evCard(e){const ty=ETYPES.find(x=>x[0]===e.type)||ETYPES[ETYPES.length-1],isT=e.type==="task";
+  const meta=[`<span class="chip etype">${esc(isT?"My task":ty[1])}</span>`];
+  if(isT)meta.push(`<span class="chip pts">+${esc(+e.points||0)}</span>`);
+  if(e.prize)meta.push(`<span class="chip prize">Prize: ${esc(e.prize)}</span>`);
+  if(e.time)meta.push(`<span>${esc(e.time)}</span>`);
+  if(e.end&&e.end>e.date)meta.push(`<span>${fmtDate(e.date)} – ${fmtDate(e.end)}</span>`);
+  if(e.subject)meta.push(`<span class="chip sub">${esc(e.subject)}</span>`);
+  if(byKid(e))meta.push(`<span class="chip kid">Added by Anirudh</span>`);
+  const bring=(e.bring||[]).length?`<div class="note">Pack the evening before: ${e.bring.map(esc).join(", ")}</div>`:"";
+  return `<div class="agi et-${esc(ty[0])}"><div style="min-width:0"><div class="t">${esc(e.title)}</div><div class="meta">${meta.join("")}</div>${bring}${e.note?`<div class="note">${esc(e.note)}</div>`:""}
+    ${canEditEv(e)?`<div class="btnrow" style="margin-top:8px"><button class="btn sm ghost" data-action="edit-event" data-id="${e.id}">Edit</button>${delBtn("event",e.id)}</div>`:""}</div>
+    ${isT?evStatus(e):""}</div>`;}
+
+function pageCalendar(){
+  const td=today();if(!S.calSel)S.calSel=td;if(!S.calMonth)S.calMonth=S.calSel.slice(0,7);
+  const [y,m]=S.calMonth.split("-").map(Number),first=new Date(y,m-1,1),start=addDays(first,-((first.getDay()+6)%7));
+  const mk=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+  let cells="";
+  for(let i=0;i<42;i++){const d=addDays(start,i),k=ds(d);if(i%7===0&&i>0&&d.getMonth()!==m-1)break;
+    const evs=eventsOn(k),hw=S.tasks.filter(t=>t.kind==="homework"&&t.due===k);
+    const types=[...evs.map(e=>e.type),...hw.map(()=>"homework")];
+    const dots=types.slice(0,4).map(t=>`<i class="dt-${esc(t)}"></i>`).join("");
+    const cls=[d.getMonth()!==m-1?"out":"",k===td?"today":"",k===S.calSel?"sel":"",types.includes("holiday")?"hol":"",d.getDay()%6===0?"we":""].join(" ");
+    cells+=`<button class="cday ${cls}" data-action="cal-day" data-id="${k}" aria-label="${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${types.length?", "+types.length+" items":""}"><b>${d.getDate()}</b><span class="dots">${dots}</span></button>`;}
+  const sd=parseD(S.calSel),w=sd.getDay(),evs=eventsOn(S.calSel);
+  const hol=evs.some(e=>e.type==="holiday"),school=w>=1&&w<=5&&!hol;
+  const L=logsById();
+  const hw=S.tasks.filter(t=>t.kind==="homework"&&t.due===S.calSel).map(t=>{const l=L[t.id+"_once"];
+    return `<div class="agi et-homework"><div style="min-width:0"><div class="t">${esc(t.title)}</div><div class="meta"><span class="chip etype">Homework due</span><span class="chip sub sub-${esc(t.subject)}">${esc(t.subject||"Other")}</span></div></div>${l?`<span class="chip ${l.status==="approved"?"ok":l.status==="pending"?"wait":"no"}">${({approved:"Done",pending:"Checking",rejected:"Sent back"})[l.status]}</span>`:""}</div>`;}).join("");
+  let day="";
+  if(school){const meal=mealFor(sd);
+    day+=`<button class="agi et-school" data-action="go" data-id="timetable"><div style="min-width:0"><div class="t">School ${esc(TT.schoolHours||"")}</div><div class="meta">${esc(lessonsLine(sd))}</div></div></button>`;
+    if(meal)day+=`<button class="agi et-lunch" data-action="go" data-id="lunch"><div style="min-width:0"><div class="t">Lunch: ${esc(meal.dish)}</div>${meal.sides?`<div class="meta">${esc(meal.sides)}</div>`:""}</div></button>`;}
+  const pk=packFor(sd);
+  if(pk){const tk=S.calSel===td?packTicks(pk.nd):{};const extra=[...pk.extra,...pk.trips.flatMap(e=>e.bring)];
+    day+=`<div class="agi et-pack"><div style="min-width:0"><div class="t">Evening: pack the bag for ${DOWL[pk.next.getDay()]}</div><div class="meta"><span>${pk.items.length} things</span>${extra.length?`<span>including ${extra.map(esc).join(", ")}</span>`:""}</div></div>${S.calSel===td?`<button class="btn sm" data-action="go" data-id="home">Pack now</button>`:""}</div>`;}
+  const agenda=evs.map(evCard).join("")+hw+day;
+  const soon=S.events.filter(e=>e.date&&e.date>td).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  const label=sd.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  return `<section class="sechead"><h2>Calendar</h2><button class="btn" data-action="add-event">+ Add to my calendar</button></section>
+  <div class="calwrap"><div class="panel cal">
+    <div class="calnav"><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m-2,1))}" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h3><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m,1))}" aria-label="Next month">›</button>${S.calSel!==td||S.calMonth!==td.slice(0,7)?`<button class="btn sm ghost" data-action="cal-day" data-id="${td}">Today</button>`:""}</div>
+    <div class="calgrid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span class="dow">${d}</span>`).join("")}${cells}</div>
+    <div class="legend"><span><i class="dt-task"></i>My task</span><span><i class="dt-exam"></i>Exam</span><span><i class="dt-homework"></i>Homework</span><span><i class="dt-trip"></i>Trip</span><span><i class="dt-event"></i>Event</span><span><i class="dt-holiday"></i>No school</span></div>
+  </div>
+  <div class="panel agenda"><div class="halfhead"><h3>${esc(label)}${S.calSel===td?" · Today":""}</h3></div>
+    <div class="rows">${agenda||`<div class="empty">${w%6===0?"Weekend! Nothing planned.":"Nothing planned."}</div>`}</div>
+    <button class="btn ghost" data-action="add-event">+ Add something on ${DOW[w]} ${sd.getDate()}.${sd.getMonth()+1}.</button>
+  </div></div>
+  ${soon.length?`<section class="sechead"><h2>Coming up</h2></section><div class="panel"><div class="rows">${soon.map(e=>{const ty=ETYPES.find(x=>x[0]===e.type)||ETYPES[ETYPES.length-1];const n=daysUntil(e.date);return `<button class="agi et-${esc(ty[0])}" data-action="cal-day" data-id="${e.date}"><div style="min-width:0"><div class="t">${esc(e.title)}</div><div class="meta"><span>${fmtDate(e.date)}</span><span class="chip etype">${esc(e.type==="task"?"My task":ty[1])}</span>${e.type==="task"?`<span class="chip pts">+${esc(+e.points||0)}</span>`:""}</div></div><span class="chip cd ${n<=2?"soon":""}">${countdown(n)}</span></button>`;}).join("")}</div></div>`:""}`;
+}
+function openEvent(ev,date){const kid=S.mode!=="parent";
+  const x=ev||{title:"",date:date||today(),end:"",type:kid?"task":"exam",subject:"",time:"",note:"",points:5,prize:"",bring:[]};
+  const isT=x.type==="task",max=kid?30:100;
+  sheet(`<h2>${ev?"Edit":"Add to the calendar"}</h2><form class="form" data-form="event" style="grid-template-columns:1fr 1fr" ${ev?`data-id="${ev.id}"`:""}>
+  <label style="grid-column:1/-1">What is it?<input type="text" id="e-title" required maxlength="100" value="${esc(x.title)}" placeholder="${kid?"e.g. Practise piano for 20 minutes":"e.g. Maths test: times tables"}"></label>
   <label>Type<select id="e-type">${ETYPES.map(t=>`<option value="${t[0]}" ${x.type===t[0]?"selected":""}>${t[1]}</option>`).join("")}</select></label>
+  <label>Date<input type="date" id="e-date" required value="${esc(x.date)}"></label>
+  <div id="e-award" class="award" style="grid-column:1/-1" ${isT?"":"hidden"}>
+    <label>Goals when done<input type="number" id="e-pts" min="0" max="${max}" value="${esc(x.points??5)}"></label>
+    <label>My prize (optional)<input type="text" id="e-prize" maxlength="80" value="${esc(x.prize||"")}" placeholder="e.g. Ice cream with Papa"></label>
+    <p class="hint" style="grid-column:1/-1">${kid?"Up to "+max+" goals. Mama or Papa check it and can change it.":"Goals are added when you approve it."}</p></div>
+  <label>Time (optional)<input type="text" id="e-time" maxlength="20" value="${esc(x.time)}" placeholder="e.g. 16:00"></label>
+  <label>Until (optional)<input type="date" id="e-end" value="${esc(x.end||"")}"></label>
+  <label style="grid-column:1/-1">Things to pack for it (optional, one per line)<textarea id="e-bring" rows="2" placeholder="e.g. Swimming kit">${esc((x.bring||[]).join("\n"))}</textarea></label>
   <label>Subject (optional)<select id="e-sub"><option value="">–</option>${Object.keys(TT.colors).map(s=>`<option ${x.subject===s?"selected":""}>${esc(s)}</option>`).join("")}</select></label>
-  <label style="grid-column:1/-1">Notes (optional)<input type="text" id="e-note" maxlength="200" value="${esc(x.note)}" placeholder="e.g. Revise pages 20–30"></label>
-  <div class="btnrow" style="grid-column:1/-1"><button class="btn big" type="submit">${ev?"Save":"Add date"}</button><button class="btn ghost" type="button" data-action="close">Cancel</button></div></form>`);}
+  <label>Notes (optional)<input type="text" id="e-note" maxlength="200" value="${esc(x.note)}" placeholder="e.g. Revise pages 20–30"></label>
+  <div class="btnrow" style="grid-column:1/-1"><button class="btn big" type="submit">${ev?"Save":"Add it"}</button><button class="btn ghost" type="button" data-action="close">Cancel</button></div></form>`);}
 
 function showEditForm(kind){
   const f=document.querySelector(`form[data-form="${kind}"]`);if(!f)return;
@@ -680,9 +836,9 @@ function sheet(html){$("#overlay").innerHTML=`<div class="ov" data-action="close
 function closeSheet(){$("#overlay").innerHTML="";}
 
 function openSubmit(id){
-  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  const t=findTask(id);if(!t)return;
   sheet(`<h2>${esc(t.title)}</h2><p class="hint">Tell Mama and Papa what you did (you can skip this).</p>
-  <textarea id="s-note" maxlength="200" placeholder="${t.kind==="homework"?"e.g. I did page 12, all 10 sums":"e.g. Bed made, pillows straight"}"></textarea>
+  <textarea id="s-note" maxlength="200" placeholder="${t.kind==="homework"?"e.g. I did page 12, all 10 sums":t.kind==="pack"?"e.g. Piano book is in!":"e.g. Bed made, pillows straight"}"></textarea>
   <div class="btnrow"><button class="btn big" data-action="send" data-id="${id}">Send to the ref</button><button class="btn ghost" data-action="close">Cancel</button></div>`);
 }
 function openHw(t){
@@ -766,8 +922,14 @@ document.addEventListener("click",async e=>{
     case "go":S.page=id;if(id==="home")history.replaceState(null,"",location.pathname+location.search);else history.replaceState(null,"","#"+id);render();window.scrollTo(0,0);break;
     case "tt-day":S.ttDay=+id;render();break;
     case "meal-month":S.mealMonth=id;render();break;
-    case "add-event":openEvent(null);break;
-    case "edit-event":{const ev=S.events.find(x=>x.id===id);if(ev)openEvent(ev);break;}
+    case "add-event":if(!need())return;openEvent(null,S.page==="calendar"?S.calSel:today());break;
+    case "edit-event":{const ev=S.events.find(x=>x.id===id);if(!ev)return;if(!canEditEv(ev))return toast("Ask Mama or Papa to change this one");openEvent(ev);break;}
+    case "cal-day":S.calSel=id;S.calMonth=id.slice(0,7);render();break;
+    case "cal-month":S.calMonth=id;render();break;
+    case "ok-ev":if(!need())return;await S.db.doc("events/"+id).update({checked:true});toast("OK, it stays on the calendar");break;
+    case "edit-pack":if(!need())return;openPack();break;
+    case "pack-tick":{if(!need())return;const p=packFor(new Date());if(!p)return;const cur=!!packTicks(p.nd)[id];
+      await S.db.doc("packs/"+p.nd).set({date:p.nd,ticked:{[id]:!cur},updatedAt:Date.now()},{merge:true});break;}
     case "upload-file":if(!need())return;openUpload();break;
     case "file-filter":S.fileFilter=id;render();break;
     case "toggle-mode":
@@ -779,16 +941,20 @@ document.addEventListener("click",async e=>{
     case "pin":await pinKey(id);break;
     case "submit":openSubmit(id);break;
     case "send":{
-      if(!need())return;const t=S.tasks.find(x=>x.id===id);if(!t)return;
+      if(!need())return;const t=findTask(id);if(!t)return;
       const note=($("#s-note")||{}).value||"";
-      await S.db.doc("logs/"+logId(t,td)).set({taskId:t.id,title:t.title,kind:t.kind,subject:t.subject||"",points:+t.points||0,date:td,status:"pending",note:note.trim(),submittedAt:Date.now()});
+      const body={taskId:t.id,title:t.title,kind:t.kind,subject:t.subject||"",points:+t.points||0,date:td,status:"pending",note:note.trim(),submittedAt:Date.now()};
+      if(t.kind==="task"){body.evId=t.ev.id;body.prize=t.prize||"";}
+      if(t.kind==="pack")body.packDate=t.pack.nd;
+      await S.db.doc("logs/"+logId(t,td)).set(body);
       celebrate();break;}
     case "add-hw":openHw(null);break;
     case "approve":case "reject":{
       if(!need())return;const rn=($("#rn-"+id)||{}).value||"";
       const upd={status:a==="approve"?"approved":"rejected",reviewNote:rn.trim(),reviewedAt:Date.now(),reviewerId:S.myId||null};
-      if(a==="approve")upd.approvedOn=td;
-      await S.db.doc("logs/"+id).update(upd);toast(a==="approve"?"Approved: SIUUU!":"Sent back to Anirudh");break;}
+      const lg=S.logs.find(x=>x.id===id)||{};
+      if(a==="approve"){upd.approvedOn=td;const pv=$("#pt-"+id);if(pv&&pv.value!==""){const v=Math.max(0,Math.min(200,Math.round(+pv.value)||0));if(v!==(+lg.points||0))upd.points=v;}}
+      await S.db.doc("logs/"+id).update(upd);toast(a==="approve"?(lg.prize?"Approved! Prize to give: "+lg.prize:"Approved: SIUUU!"):"Sent back to Anirudh");break;}
     case "approve-r":case "reject-r":
       if(!need())return;await S.db.doc("redeems/"+id).update({status:a==="approve-r"?"approved":"rejected",reviewedAt:Date.now(),reviewerId:S.myId||null});toast(a==="approve-r"?"Reward approved":"Reward declined; goals returned");break;
     case "redeem":{
@@ -803,6 +969,7 @@ document.addEventListener("click",async e=>{
     case "del":
       if(!need())return;
       if(el.dataset.kind==="file"){const f=S.files.find(x=>x.id===id);if(f&&f.path&&S.storage){try{await S.storage.ref(f.path).delete();}catch(e3){if(e3.code!=="storage/object-not-found")throw e3;}}await S.db.doc("files/"+id).delete();S.confirmDel=null;toast("Deleted");break;}
+      if(el.dataset.kind==="event"){const ev=S.events.find(x=>x.id===id);if(ev&&!canEditEv(ev))return toast("Ask Mama or Papa to remove this one");const l=ev&&evLog(ev);if(l&&l.status!=="approved")await S.db.doc("logs/"+l.id).delete();}
       await S.db.doc(({task:"tasks/",reward:"rewards/",event:"events/"})[el.dataset.kind]+id).delete();S.confirmDel=null;toast("Deleted");break;
     case "quick-chore":if(!need())return;await S.db.collection("tasks").add({kind:"chore",title:el.dataset.t,points:+el.dataset.p,repeat:"daily",days:[],createdAt:Date.now(),createdBy:S.myId||null});break;
     case "quick-reward":if(!need())return;await S.db.collection("rewards").add({title:el.dataset.t,cost:+el.dataset.p,createdAt:Date.now()});break;
@@ -815,7 +982,7 @@ document.addEventListener("click",async e=>{
     case "change-pin":if(need())openPin("set");break;
   }}catch(err){fail(err);}
 });
-document.addEventListener("change",e=>{if(e.target.id==="c-rep"){const d=$("#c-days");if(d)d.hidden=e.target.value!=="days";}});
+document.addEventListener("change",e=>{if(e.target.id==="c-rep"){const d=$("#c-days");if(d)d.hidden=e.target.value!=="days";}if(e.target.id==="e-type"){const d=$("#e-award");if(d)d.hidden=e.target.value!=="task";}});
 document.addEventListener("submit",async e=>{
   e.preventDefault();const f=e.target.dataset.form;
   if(f==="login"){
@@ -842,10 +1009,16 @@ document.addEventListener("submit",async e=>{
       await doUpload();
     } else if(f==="event"){
       const title=$("#e-title").value.trim(),date=$("#e-date").value;if(!title||!date)return;
-      const body={title,date,type:$("#e-type").value,subject:$("#e-sub").value,time:$("#e-time").value.trim(),note:$("#e-note").value.trim()};
+      const type=$("#e-type").value,par=S.mode==="parent",end=$("#e-end").value;
+      const body={title,date,type,end:end>date?end:"",subject:$("#e-sub").value,time:$("#e-time").value.trim(),note:$("#e-note").value.trim(),bring:lines($("#e-bring").value),
+        points:type==="task"?Math.max(0,Math.min(par?100:30,Math.round(+$("#e-pts").value)||0)):0,prize:type==="task"?$("#e-prize").value.trim():"",checked:par};
       const eid=e.target.dataset.id;
-      if(eid)await S.db.doc("events/"+eid).update(body);else await S.db.collection("events").add({...body,createdAt:Date.now(),createdBy:S.myId||null});
-      closeSheet();toast(eid?"Saved":"Date added");
+      if(eid)await S.db.doc("events/"+eid).update(body);else await S.db.collection("events").add({...body,createdAt:Date.now(),createdBy:S.myId||null,createdRole:par?"parent":"kid"});
+      closeSheet();toast(eid?"Saved":par?"Added to the calendar":"Added! Mama or Papa will have a look");
+    } else if(f==="pack"){
+      const days={};[1,2,3,4,5].forEach(w=>days[w]=lines($("#pk-"+w).value));
+      const packing={base:lines($("#pk-base").value),days};const pp=$("#pk-pts");if(pp)packing.points=Math.max(0,Math.min(50,Math.round(+pp.value)||0));
+      await S.db.doc("config/main").set({packing},{merge:true});closeSheet();toast("Kit bag lists saved");
     } else if(f==="hw"){
       const title=$("#h-title").value.trim();if(!title)return;
       const body={kind:"homework",title,subject:$("#h-sub").value,due:$("#h-due").value,repeat:"once"};
@@ -873,19 +1046,19 @@ render();
   let unsubs=[],timer=null;
   S.auth.onAuthStateChanged(u=>{
     unsubs.forEach(f=>f());unsubs=[];clearTimeout(timer);
-    if(!u){S.db=null;S.myId=null;S.tasks=[];S.logs=[];S.rewards=[];S.redeems=[];S.events=[];S.files=[];S.config={};S.ready=false;S.roleApplied=false;S.screen="login";render();return;}
+    if(!u){S.db=null;S.myId=null;S.tasks=[];S.logs=[];S.rewards=[];S.redeems=[];S.events=[];S.files=[];S.packs=[];S.config={};S.ready=false;S.roleApplied=false;S.screen="login";render();return;}
     S.db=fs;S.myId=u.uid;S.email=u.email||"";S.screen="loading";render();
     timer=setTimeout(()=>{S.stale=true;render();},10000);
-    const pending=new Set(["tasks","logs","rewards","redeems","events","files","config"]);
+    const pending=new Set(["tasks","logs","rewards","redeems","events","files","packs","config"]);
     const opt={includeMetadataChanges:true};
     const got=(k,snap)=>{if(!snap.metadata.fromCache&&pending.delete(k)&&!pending.size){clearTimeout(timer);S.stale=false;}S.ready=true;if(k==="config"||S.screen==="loading"&&!pending.has("config"))applyRole();render();updSplash();};
     const err=k=>e=>{console.error(k,e);pending.delete(k);if(!pending.size)clearTimeout(timer);S.stale=false;S.ready=true;if(k==="config")applyRole();render();if(e&&e.code==="permission-denied")toast("This login isn't allowed to read the app's data.");};
     const coll=name=>fs.collection(name).onSnapshot(opt,s=>{S[name]=s.docs.map(d=>({id:d.id,...d.data()}));got(name,s);},err(name));
-    unsubs=[coll("tasks"),coll("logs"),coll("rewards"),coll("redeems"),coll("events"),coll("files"),
+    unsubs=[coll("tasks"),coll("logs"),coll("rewards"),coll("redeems"),coll("events"),coll("files"),coll("packs"),
       fs.doc("config/main").onSnapshot(opt,s=>{S.config=s.exists?{...s.data()}:{};got("config",s);},err("config"))];
   });
 })();
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);S.page=PAGES.includes(h)?h:"home";render();});
+window.addEventListener("hashchange",()=>{S.page=pageFromHash(location.hash.slice(1));render();});
 setInterval(()=>{const d=$("#dateline");if(d&&d.dataset.day!==today()){d.dataset.day=today();render();}else if(S.page==="timetable"&&!S.screen&&!document.querySelector("#app input:focus"))render();},60000);
 })();
 </script>
