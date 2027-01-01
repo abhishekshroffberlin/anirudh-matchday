@@ -285,6 +285,22 @@ label .sub{font-weight:600;font-size:.74rem}
 .packitem.on{background:var(--good-bg);border-color:transparent}
 .packitem.on .ball{color:var(--good)}
 .packitem:disabled{cursor:default;opacity:.85}
+.viewswitch{display:flex;gap:6px;align-items:center}
+.viewswitch .btn[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--gold)}
+.weeklist{display:flex;flex-direction:column;gap:6px}
+.wday{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:start;padding:8px 10px;border-radius:12px;border:1.5px solid transparent;background:var(--surface-2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.wday.we{background:transparent;border-color:var(--border);border-style:dashed}
+.wday.hol{background:var(--warn-bg)}
+.wday.today{border-color:var(--gold);border-style:solid}
+.wday.sel{box-shadow:0 0 0 2px var(--rm-btn)}
+.wdate{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+.wdate small{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase}
+.wdate b{font-family:var(--display);font-size:1.45rem}
+.wday.today .wdate b{color:var(--rm-royal)}
+.wbody{display:flex;flex-wrap:wrap;gap:5px;min-width:0;align-items:center}
+.wschool{font-size:.8rem;color:var(--muted);font-weight:700;width:100%}
+.wpill{--ac:var(--border);font-size:.8rem;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--ac);overflow-wrap:anywhere}
+.wpill small{font-weight:700;color:var(--muted)}
 .files-list{display:flex;flex-direction:column;gap:8px}
 .file{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
 .ficon{width:44px;height:52px;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:.66rem;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--bad);position:relative}
@@ -348,7 +364,7 @@ const STARTER_REWARDS=[["30 minutes extra iPad time",40],["Kickabout in the park
 
 const S={tasks:[],logs:[],rewards:[],redeems:[],config:{},db:null,user:null,myId:null,mode:"kid",parentOk:false,tab:"chores",ready:false,stale:false,offline:false,editing:null,confirmDel:null,names:{}};
 S.screen="loading";S.role=null;S.roleApplied=false;S.auth=null;S.email="";S.events=[];S.ttDay=null;S.mealMonth=null;
-const PAGES=["calendar","timetable","lunch","files"];S.files=[];S.packs=[];S.fileFilter="All";S.calSel=null;S.calMonth=null;
+const PAGES=["calendar","timetable","lunch","files"];S.files=[];S.packs=[];S.fileFilter="All";S.calSel=null;S.calMonth=null;S.calView=(()=>{try{return localStorage.getItem("md-cal-view")||"week";}catch(e){return "week";}})();
 const pageFromHash=h=>h==="dates"?"calendar":PAGES.includes(h)?h:"home";S.page=pageFromHash(location.hash.slice(1));
 
 const $=s=>document.querySelector(s);
@@ -736,10 +752,24 @@ function pageCalendar(){
   const agenda=evs.map(evCard).join("")+hw+day;
   const soon=S.events.filter(e=>e.date&&e.date>td).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
   const label=sd.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const wk=S.calView!=="month";
+  const mon=addDays(sd,-((sd.getDay()+6)%7)),sun=addDays(mon,6);
+  const weekLabel=mon.getMonth()===sun.getMonth()?`${mon.getDate()} – ${sun.getDate()} ${sun.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}`:`${mon.getDate()} ${mon.toLocaleDateString("en-GB",{month:"short"})} – ${sun.getDate()} ${sun.toLocaleDateString("en-GB",{month:"short",year:"numeric"})}`;
+  let weekRows="";
+  if(wk)for(let i=0;i<7;i++){const d=addDays(mon,i),k=ds(d),dw=d.getDay();
+    const evs2=eventsOn(k),hw2=S.tasks.filter(t=>t.kind==="homework"&&t.due===k);
+    const hol2=evs2.some(e=>e.type==="holiday"),sch=dw>=1&&dw<=5&&!hol2,pk2=packFor(d);
+    const pills=[...evs2.map(e=>`<span class="wpill et-${esc(e.type)}">${e.time?`<small>${esc(e.time)}</small> `:""}${esc(e.title)}${e.type==="task"?` <small>+${esc(+e.points||0)}</small>`:""}</span>`),
+      ...hw2.map(t=>`<span class="wpill et-homework">Due: ${esc(t.title)}</span>`),
+      ...(pk2?[`<span class="wpill et-pack">Pack for ${DOW[pk2.next.getDay()]}${pk2.extra.length?": "+pk2.extra.map(esc).join(", "):""}</span>`]:[])];
+    weekRows+=`<button class="wday ${k===td?"today":""} ${k===S.calSel?"sel":""} ${hol2?"hol":""} ${dw%6===0?"we":""}" data-action="cal-day" data-id="${k}"><span class="wdate"><small>${DOW[dw]}</small><b>${d.getDate()}</b></span><span class="wbody">${sch?`<span class="wschool">School${mealFor(d)?" · "+esc(mealFor(d).dish):""}</span>`:""}${pills.join("")||(sch?"":`<span class="wschool">${hol2?"":"Free day"}</span>`)}</span></button>`;}
   return `<section class="sechead"><h2>Calendar</h2><button class="btn" data-action="add-event">+ Add to my calendar</button></section>
   <div class="calwrap"><div class="panel cal">
-    <div class="calnav"><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m-2,1))}" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h3><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m,1))}" aria-label="Next month">›</button>${S.calSel!==td||S.calMonth!==td.slice(0,7)?`<button class="btn sm ghost" data-action="cal-day" data-id="${td}">Today</button>`:""}</div>
-    <div class="calgrid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span class="dow">${d}</span>`).join("")}${cells}</div>
+    <div class="viewswitch" role="group" aria-label="Calendar view"><button class="btn sm ${wk?"":"ghost"}" data-action="cal-view" data-id="week" aria-pressed="${wk}">Weekly</button><button class="btn sm ${wk?"ghost":""}" data-action="cal-view" data-id="month" aria-pressed="${!wk}">Monthly</button>${S.calSel!==td||(!wk&&S.calMonth!==td.slice(0,7))?`<button class="btn sm ghost" data-action="cal-day" data-id="${td}">Today</button>`:""}</div>
+    ${wk?`<div class="calnav"><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,-7))}" aria-label="Previous week">‹</button><h3>${esc(weekLabel)}</h3><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,7))}" aria-label="Next week">›</button></div>
+    <div class="weeklist">${weekRows}</div>`
+    :`<div class="calnav"><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m-2,1))}" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h3><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m,1))}" aria-label="Next month">›</button></div>
+    <div class="calgrid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span class="dow">${d}</span>`).join("")}${cells}</div>`}
     <div class="legend"><span><i class="dt-task"></i>My task</span><span><i class="dt-exam"></i>Exam</span><span><i class="dt-homework"></i>Homework</span><span><i class="dt-trip"></i>Trip</span><span><i class="dt-event"></i>Event</span><span><i class="dt-holiday"></i>No school</span></div>
   </div>
   <div class="panel agenda"><div class="halfhead"><h3>${esc(label)}${S.calSel===td?" · Today":""}</h3></div>
@@ -926,6 +956,7 @@ document.addEventListener("click",async e=>{
     case "edit-event":{const ev=S.events.find(x=>x.id===id);if(!ev)return;if(!canEditEv(ev))return toast("Ask Mama or Papa to change this one");openEvent(ev);break;}
     case "cal-day":S.calSel=id;S.calMonth=id.slice(0,7);render();break;
     case "cal-month":S.calMonth=id;render();break;
+    case "cal-view":S.calView=id;try{localStorage.setItem("md-cal-view",id);}catch(e2){}render();break;
     case "ok-ev":if(!need())return;await S.db.doc("events/"+id).update({checked:true});toast("OK, it stays on the calendar");break;
     case "edit-pack":if(!need())return;openPack();break;
     case "pack-tick":{if(!need())return;const p=packFor(new Date());if(!p)return;const cur=!!packTicks(p.nd)[id];
