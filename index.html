@@ -301,6 +301,28 @@ label .sub{font-weight:600;font-size:.74rem}
 .wschool{font-size:.8rem;color:var(--muted);font-weight:700;width:100%}
 .wpill{--ac:var(--border);font-size:.8rem;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--ac);overflow-wrap:anywhere}
 .wpill small{font-weight:700;color:var(--muted)}
+.dayplan-actions{display:flex;gap:8px;flex-wrap:wrap}
+.timeline{position:relative;margin-left:46px;margin-top:6px}
+.timeline .hr{position:absolute;left:0;right:0;border-top:1px solid var(--border)}
+.timeline .hr span{position:absolute;left:-46px;top:-8px;font-size:.72rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.timeline .blocks{position:absolute;inset:0}
+.blk{position:absolute;display:flex;flex-direction:column;gap:1px;align-items:flex-start;justify-content:flex-start;overflow:hidden;padding:4px 8px;border-radius:8px;border:1px solid var(--border);border-left:4px solid var(--gold);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;z-index:2}
+.blk b{font-size:.86rem;line-height:1.15;overflow-wrap:anywhere}
+.blk small{font-size:.72rem;color:var(--muted);font-weight:700}
+.blk .bsub{font-weight:600}
+.blk.tiny{flex-direction:row;align-items:center;gap:6px;padding:0 8px}.blk.tiny b{font-size:.8rem}
+.blk.tiny b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.school{z-index:1;background:repeating-linear-gradient(135deg,var(--surface-2) 0 10px,var(--bg) 10px 20px);border-left-color:var(--rm-navy);border-style:dashed;border-left-style:solid}
+.blk.school b{font-family:var(--display);font-size:1.2rem;letter-spacing:.04em;text-transform:uppercase}
+.blk.pack{background:var(--warn-bg);border-left-color:var(--gold)}
+.blk.ev{border-left-color:var(--ac,var(--rm-royal));background:var(--surface-2)}
+.blk.act{background:var(--surface)}
+.mark{position:absolute;left:-4px;right:0;border-top:2px dashed var(--rm-royal);z-index:3;pointer-events:none}
+.mark span{position:absolute;right:0;top:-10px;font-size:.7rem;font-weight:800;background:var(--rm-royal);color:#fff;border-radius:999px;padding:1px 8px}
+.mark.bed{border-color:var(--muted)}.mark.bed span{background:var(--muted)}
+.nowline{position:absolute;left:-6px;right:0;border-top:2px solid var(--bad);z-index:4;pointer-events:none}
+.nowline::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.days[hidden]{display:none}
 .files-list{display:flex;flex-direction:column;gap:8px}
 .file{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
 .ficon{width:44px;height:52px;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:.66rem;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--bad);position:relative}
@@ -364,7 +386,7 @@ const STARTER_REWARDS=[["30 minutes extra iPad time",40],["Kickabout in the park
 
 const S={tasksAll:[],rewardsAll:[],tasks:[],logs:[],rewards:[],redeems:[],config:{},db:null,user:null,myId:null,mode:"kid",parentOk:false,tab:"chores",ready:false,stale:false,offline:false,editing:null,confirmDel:null,names:{}};
 S.screen="loading";S.role=null;S.roleApplied=false;S.auth=null;S.email="";S.events=[];S.ttDay=null;S.mealMonth=null;
-const PAGES=["calendar","timetable","lunch","files"];S.files=[];S.packs=[];S.fileFilter="All";S.calSel=null;S.calMonth=null;S.calView=(()=>{try{return localStorage.getItem("md-cal-view")||"week";}catch(e){return "week";}})();
+const PAGES=["calendar","timetable","lunch","files"];S.files=[];S.packs=[];S.fileFilter="All";S.calSel=null;S.calMonth=null;S.calView=(()=>{try{return localStorage.getItem("md-cal-view2")||"day";}catch(e){return "day";}})();S.routine=[];
 const pageFromHash=h=>h==="dates"?"calendar":PAGES.includes(h)?h:"home";S.page=pageFromHash(location.hash.slice(1));
 
 const $=s=>document.querySelector(s);
@@ -752,6 +774,62 @@ function evCard(e){const ty=ETYPES.find(x=>x[0]===e.type)||ETYPES[ETYPES.length-
     ${canEditEv(e)?`<div class="btnrow" style="margin-top:8px"><button class="btn sm ghost" data-action="edit-event" data-id="${e.id}">Edit</button>${delBtn("event",e.id)}</div>`:""}</div>
     ${isT?evStatus(e):""}</div>`;}
 
+/* ---------- daily planner ---------- */
+const DAY_DEFAULT={school:{wake:"07:00",bed:"20:00"},free:{wake:"08:00",bed:"20:30"}};
+const SCHOOL_BLOCK=["08:30","15:30"];
+const ACT_SUGGEST=[["Get dressed",10],["Breakfast",20],["Brush teeth",5],["Walk to school",20],["Snack & rest",20],["Homework",30],["Piano practice",20],["Reading",20],["Football",60],["Free play",45],["iPad time",30],["Dinner",30],["Shower & pyjamas",15]];
+const SAMPLE_DAY=[["Get dressed","07:00",10],["Breakfast","07:10",20],["Brush teeth","07:30",5],["Walk to school","08:05",20],["Snack & rest","15:45",20],["Homework","16:15",30],["Free play","16:45",60],["Dinner","18:30",30],["Shower & pyjamas","19:15",15],["Reading","19:30",20]];
+const fromMin=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const isSchoolDay=(d,k)=>d.getDay()>=1&&d.getDay()<=5&&!isHoliday(k);
+function dayCfg(d,k){const c=S.config.day||{};const t=isSchoolDay(d,k)?"school":"free";return {type:t,...DAY_DEFAULT[t],...(c[t]||{})};}
+function routineOn(k,d){return S.routine.filter(r=>r.start&&(r.date?r.date===k:(r.days||[]).includes(d.getDay()))).sort((a,b)=>a.start.localeCompare(b.start));}
+const parseTime=t=>{const m=/^(\d{1,2})[:.](\d{2})/.exec(String(t||"").trim());return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:null;};
+
+function dayTimeline(sd){
+  const k=ds(sd),cfg=dayCfg(sd,k),school=cfg.type==="school",wake=toMin(cfg.wake),bed=toMin(cfg.bed);
+  const blocks=routineOn(k,sd).map(r=>({s:toMin(r.start),e:toMin(r.start)+Math.max(5,+r.mins||15),title:r.title,cls:"act",id:r.id}));
+  eventsOn(k).forEach(e=>{const s=parseTime(e.time);if(s!=null)blocks.push({s,e:s+30,title:e.title,cls:"ev et-"+e.type,evId:e.id});});
+  const pk=packFor(sd);
+  if(pk&&!blocks.some(b=>/pack/i.test(b.title))){const free=t=>!blocks.some(b=>b.s<t+15&&b.e>t);let s=bed-30;while(s>16*60&&!free(s))s-=5;if(!free(s))s=bed-30;blocks.push({s,e:s+15,title:"Pack bag & clothes for "+DOW[pk.next.getDay()],cls:"pack"});}
+  if(school)blocks.push({s:toMin(SCHOOL_BLOCK[0]),e:toMin(SCHOOL_BLOCK[1]),title:"School",cls:"school",fixed:true});
+  blocks.sort((a,b)=>a.s-b.s||b.e-a.e);
+  // lanes for overlaps
+  const PX=1.8,MINH=18,ve=b=>Math.max(b.e,b.s+MINH/PX);
+  let group=[],gEnd=-1;const flush=()=>{const lanes=[];group.forEach(b=>{let i=lanes.findIndex(x=>x<=b.s);if(i<0){i=lanes.length;lanes.push(0);}lanes[i]=ve(b);b.lane=i;});group.forEach(b=>b.lanes=lanes.length);group=[];};
+  blocks.forEach(b=>{if(b.s>=gEnd&&group.length)flush();group.push(b);gEnd=Math.max(gEnd,ve(b));});flush();
+  const first=Math.floor(Math.min(wake,...blocks.map(b=>b.s))/60)*60,last=Math.ceil(Math.max(bed,...blocks.map(b=>b.e))/60)*60;
+  const y=m=>Math.round((m-first)*PX);
+  let hours="";for(let h=first;h<=last;h+=60)hours+=`<div class="hr" style="top:${y(h)}px"><span>${pad(h/60)}:00</span></div>`;
+  const meal=school?mealFor(sd):null;
+  const bl=blocks.map(b=>{const h=Math.max(MINH,y(b.e)-y(b.s)),w=100/b.lanes;
+    const sub=b.cls==="school"?`${esc(lessonsLine(sd))}${meal?" · Lunch: "+esc(meal.dish):""}`:"";
+    const tag=b.cls==="act"?`button data-action="edit-act" data-id="${b.id}"`:b.evId?`button data-action="cal-ev-open" data-id="${b.evId}"`:b.cls==="pack"?`button data-action="go" data-id="home"`:`button data-action="go" data-id="timetable"`;
+    return `<${tag} class="blk ${b.cls} ${h<34?"tiny":""}" style="top:${y(b.s)}px;height:${h}px;left:calc(${b.lane*w}% + 2px);width:calc(${w}% - 4px)"><b>${esc(b.title)}</b><small>${fromMin(b.s)}–${fromMin(b.e)}${b.cls==="act"?" · "+(b.e-b.s)+" min":""}</small>${sub?`<small class="bsub">${sub}</small>`:""}</button>`;}).join("");
+  const marks=`<div class="mark wake" style="top:${y(wake)}px"><span>Wake up ${esc(cfg.wake)}</span></div><div class="mark bed" style="top:${y(bed)}px"><span>Bedtime ${esc(cfg.bed)}</span></div>`;
+  const nowM=k===today()?nowMin():-1;const now=nowM>=first&&nowM<=last?`<div class="nowline" style="top:${y(nowM)}px"></div>`:"";
+  const empty=!S.routine.length?`<div class="empty">Plan your day! Add what you do and how long it takes.<div class="btnrow" style="justify-content:center;margin-top:8px"><button class="btn sm" data-action="sample-day">Start with a sample school day</button></div></div>`:"";
+  return `${empty}<div class="dayplan-actions"><button class="btn sm" data-action="add-act">+ Add activity</button><button class="btn sm ghost" data-action="edit-wake">Wake-up & bedtime</button></div>
+  <div class="timeline" style="height:${y(last)+14}px">${hours}${marks}<div class="blocks">${bl}</div>${now}</div>`;
+}
+function openAct(r,sd){const d=sd||parseD(S.calSel||today()),k=ds(d),kid=S.mode!=="parent";
+  const x=r||{title:"",start:"16:00",mins:20,days:isSchoolDay(d,k)?[1,2,3,4,5]:[d.getDay()],date:""};
+  const once=!!x.date;
+  sheet(`<h2>${r?"Change activity":"Add to my day"}</h2><form class="form" data-form="act" style="grid-template-columns:1fr 1fr" ${r?`data-id="${r.id}"`:""}>
+  <label style="grid-column:1/-1">What do I do?<input type="text" id="a-title" required maxlength="60" value="${esc(x.title)}" placeholder="e.g. Piano practice"></label>
+  ${r?"":`<div class="suggest" style="grid-column:1/-1">${ACT_SUGGEST.map(s=>`<button type="button" data-action="act-pick" data-t="${esc(s[0])}" data-m="${s[1]}">${esc(s[0])}</button>`).join("")}</div>`}
+  <label>Starts at<input type="time" id="a-start" required step="300" value="${esc(x.start)}"></label>
+  <label>How long?<select id="a-mins">${[5,10,15,20,25,30,40,45,60,75,90,120].map(m=>`<option value="${m}" ${+x.mins===m?"selected":""}>${m<60?m+" min":m%60?Math.floor(m/60)+" h "+m%60+" min":m/60+" h"}</option>`).join("")}</select></label>
+  <label style="grid-column:1/-1;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="a-once" ${once?"checked":""}> Only on ${DOWL[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</label>
+  <div class="days" id="a-days" style="grid-column:1/-1" ${once?"hidden":""}><span class="hint" style="width:100%">Every:</span>${[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" name="ad" value="${w}" ${(x.days||[]).includes(w)?"checked":""}> ${DOW[w]}</label>`).join("")}</div>
+  <input type="hidden" id="a-date" value="${esc(x.date||k)}">
+  <div class="btnrow" style="grid-column:1/-1"><button class="btn big" type="submit">${r?"Save":"Add it"}</button>${r?`<button class="btn no" type="button" data-action="del-act" data-id="${r.id}">Remove</button>`:""}<button class="btn ghost" type="button" data-action="close">Cancel</button></div></form>`);}
+function openWake(){const c=S.config.day||{};const v=(t,f)=>esc(((c[t]||{})[f])||DAY_DEFAULT[t][f]);
+  sheet(`<h2>Wake-up & bedtime</h2><form class="form" data-form="wake" style="grid-template-columns:1fr 1fr">
+  <p class="hint" style="grid-column:1/-1"><b>School days</b> (school is 08:30–15:30)</p>
+  <label>Wake up<input type="time" id="w-sw" step="300" value="${v("school","wake")}"></label><label>Bedtime<input type="time" id="w-sb" step="300" value="${v("school","bed")}"></label>
+  <p class="hint" style="grid-column:1/-1"><b>Weekends & holidays</b></p>
+  <label>Wake up<input type="time" id="w-fw" step="300" value="${v("free","wake")}"></label><label>Bedtime<input type="time" id="w-fb" step="300" value="${v("free","bed")}"></label>
+  <div class="btnrow" style="grid-column:1/-1"><button class="btn big" type="submit">Save</button><button class="btn ghost" type="button" data-action="close">Cancel</button></div></form>`);}
 function pageCalendar(){
   const td=today();if(!S.calSel)S.calSel=td;if(!S.calMonth)S.calMonth=S.calSel.slice(0,7);
   const [y,m]=S.calMonth.split("-").map(Number),first=new Date(y,m-1,1),start=addDays(first,-((first.getDay()+6)%7));
@@ -778,7 +856,7 @@ function pageCalendar(){
   const agenda=evs.map(evCard).join("")+hw+day;
   const soon=S.events.filter(e=>e.date&&e.date>td).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
   const label=sd.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
-  const wk=S.calView!=="month";
+  const wk=S.calView==="week",dv=!wk&&S.calView!=="month";
   const mon=addDays(sd,-((sd.getDay()+6)%7)),sun=addDays(mon,6);
   const weekLabel=mon.getMonth()===sun.getMonth()?`${mon.getDate()} – ${sun.getDate()} ${sun.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}`:`${mon.getDate()} ${mon.toLocaleDateString("en-GB",{month:"short"})} – ${sun.getDate()} ${sun.toLocaleDateString("en-GB",{month:"short",year:"numeric"})}`;
   let weekRows="";
@@ -791,12 +869,14 @@ function pageCalendar(){
     weekRows+=`<button class="wday ${k===td?"today":""} ${k===S.calSel?"sel":""} ${hol2?"hol":""} ${dw%6===0?"we":""}" data-action="cal-day" data-id="${k}"><span class="wdate"><small>${DOW[dw]}</small><b>${d.getDate()}</b></span><span class="wbody">${sch?`<span class="wschool">School${mealFor(d)?" · "+esc(mealFor(d).dish):""}</span>`:""}${pills.join("")||(sch?"":`<span class="wschool">${hol2?"":"Free day"}</span>`)}</span></button>`;}
   return `<section class="sechead"><h2>Calendar</h2><button class="btn" data-action="add-event">+ Add to my calendar</button></section>
   <div class="calwrap"><div class="panel cal">
-    <div class="viewswitch" role="group" aria-label="Calendar view"><button class="btn sm ${wk?"":"ghost"}" data-action="cal-view" data-id="week" aria-pressed="${wk}">Weekly</button><button class="btn sm ${wk?"ghost":""}" data-action="cal-view" data-id="month" aria-pressed="${!wk}">Monthly</button>${S.calSel!==td||(!wk&&S.calMonth!==td.slice(0,7))?`<button class="btn sm ghost" data-action="cal-day" data-id="${td}">Today</button>`:""}</div>
-    ${wk?`<div class="calnav"><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,-7))}" aria-label="Previous week">‹</button><h3>${esc(weekLabel)}</h3><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,7))}" aria-label="Next week">›</button></div>
+    <div class="viewswitch" role="group" aria-label="Calendar view">${[["day","Daily"],["week","Weekly"],["month","Monthly"]].map(v=>{const on=v[0]==="day"?dv:v[0]==="week"?wk:!wk&&!dv;return `<button class="btn sm ${on?"":"ghost"}" data-action="cal-view" data-id="${v[0]}" aria-pressed="${on}">${v[1]}</button>`;}).join("")}${S.calSel!==td||(!wk&&!dv&&S.calMonth!==td.slice(0,7))?`<button class="btn sm ghost" data-action="cal-day" data-id="${td}">Today</button>`:""}</div>
+    ${dv?`<div class="calnav"><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,-1))}" aria-label="Previous day">‹</button><h3>${esc(sd.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</h3><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,1))}" aria-label="Next day">›</button></div>
+    ${dayTimeline(sd)}`:""}
+    ${dv?"":wk?`<div class="calnav"><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,-7))}" aria-label="Previous week">‹</button><h3>${esc(weekLabel)}</h3><button class="btn sm ghost" data-action="cal-day" data-id="${ds(addDays(sd,7))}" aria-label="Next week">›</button></div>
     <div class="weeklist">${weekRows}</div>`
     :`<div class="calnav"><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m-2,1))}" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h3><button class="btn sm ghost" data-action="cal-month" data-id="${mk(new Date(y,m,1))}" aria-label="Next month">›</button></div>
     <div class="calgrid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span class="dow">${d}</span>`).join("")}${cells}</div>`}
-    <div class="legend"><span><i class="dt-task"></i>My task</span><span><i class="dt-exam"></i>Exam</span><span><i class="dt-homework"></i>Homework</span><span><i class="dt-trip"></i>Trip</span><span><i class="dt-event"></i>Event</span><span><i class="dt-holiday"></i>No school</span></div>
+    <div class="legend" ${dv?"hidden":""}><span><i class="dt-task"></i>My task</span><span><i class="dt-exam"></i>Exam</span><span><i class="dt-homework"></i>Homework</span><span><i class="dt-trip"></i>Trip</span><span><i class="dt-event"></i>Event</span><span><i class="dt-holiday"></i>No school</span></div>
   </div>
   <div class="panel agenda"><div class="halfhead"><h3>${esc(label)}${S.calSel===td?" · Today":""}</h3></div>
     <div class="rows">${agenda||`<div class="empty">${w%6===0?"Weekend! Nothing planned.":"Nothing planned."}</div>`}</div>
@@ -982,13 +1062,20 @@ document.addEventListener("click",async e=>{
     case "edit-event":{const ev=S.events.find(x=>x.id===id);if(!ev)return;if(!canEditEv(ev))return toast("Ask Mama or Papa to change this one");openEvent(ev);break;}
     case "cal-day":S.calSel=id;S.calMonth=id.slice(0,7);render();break;
     case "cal-month":S.calMonth=id;render();break;
+    case "add-act":if(!need())return;openAct(null);break;
+    case "edit-act":{const r=S.routine.find(x=>x.id===id);if(r)openAct(r);break;}
+    case "act-pick":{const t=$("#a-title"),m=$("#a-mins");if(t)t.value=el.dataset.t;if(m)m.value=el.dataset.m;break;}
+    case "del-act":if(!need())return;await S.db.doc("routine/"+id).delete();closeSheet();toast("Removed from your day");break;
+    case "edit-wake":if(!need())return;openWake();break;
+    case "cal-ev-open":{const ev=S.events.find(x=>x.id===id);if(ev&&canEditEv(ev))openEvent(ev);else if(ev)toast(ev.title+(ev.time?" · "+ev.time:""));break;}
+    case "sample-day":{if(!need())return;if(S.routine.length)return;for(const [t,st,m] of SAMPLE_DAY)await S.db.collection("routine").add({title:t,start:st,mins:m,days:[1,2,3,4,5],date:"",createdAt:Date.now(),createdBy:S.myId||null,createdRole:S.mode==="parent"?"parent":"kid"});toast("Sample day added. Change anything you like!");break;}
     case "price-r":{if(!need())return;const c=Math.round(+(($("#rp-"+id)||{}).value||0));if(!(c>=1))return toast("Set a price in goals first");const D=firebase.firestore.FieldValue.delete();
       await S.db.doc("rewards/"+id).update({cost:c,proposed:D,kidChange:D,prev:D,checked:true});toast("In the shop for "+c+" goals");break;}
     case "ok-kc":case "undo-kc":case "keep-kc":{if(!need())return;const isR=el.dataset.kind==="reward",x=(isR?S.rewardsAll:S.tasksAll).find(y=>y.id===id);if(!x)return;const D=firebase.firestore.FieldValue.delete();
       const upd={checked:true,kidChange:D,prev:D};if(a==="undo-kc"&&x.prev)Object.assign(upd,x.prev);if(a!=="ok-kc"||x.kidChange==="removed")upd.hidden=D;
       if(a==="ok-kc"&&x.kidChange==="removed"){await S.db.doc((isR?"rewards/":"tasks/")+id).delete();toast("Removed");break;}
       await S.db.doc((isR?"rewards/":"tasks/")+id).update(upd);toast(a==="ok-kc"?"OK":a==="undo-kc"?"Change undone":"Kept");break;}
-    case "cal-view":S.calView=id;try{localStorage.setItem("md-cal-view",id);}catch(e2){}render();break;
+    case "cal-view":S.calView=id;try{localStorage.setItem("md-cal-view2",id);}catch(e2){}render();break;
     case "ok-ev":if(!need())return;await S.db.doc("events/"+id).update({checked:true});toast("OK, it stays on the calendar");break;
     case "edit-pack":if(!need())return;openPack();break;
     case "pack-tick":{if(!need())return;const p=packFor(new Date());if(!p)return;const cur=!!packTicks(p.nd)[id];
@@ -1047,7 +1134,7 @@ document.addEventListener("click",async e=>{
     case "change-pin":if(need())openPin("set");break;
   }}catch(err){fail(err);}
 });
-document.addEventListener("change",e=>{if(e.target.id==="c-rep"){const d=$("#c-days");if(d)d.hidden=e.target.value!=="days";}if(e.target.id==="e-type"){const d=$("#e-award");if(d)d.hidden=e.target.value!=="task";}});
+document.addEventListener("change",e=>{if(e.target.id==="c-rep"){const d=$("#c-days");if(d)d.hidden=e.target.value!=="days";}if(e.target.id==="a-once"){const d=$("#a-days");if(d)d.hidden=e.target.checked;}if(e.target.id==="e-type"){const d=$("#e-award");if(d)d.hidden=e.target.value!=="task";}});
 document.addEventListener("submit",async e=>{
   e.preventDefault();const f=e.target.dataset.form;
   if(f==="login"){
@@ -1081,6 +1168,17 @@ document.addEventListener("submit",async e=>{
       const eid=e.target.dataset.id;
       if(eid)await S.db.doc("events/"+eid).update(body);else await S.db.collection("events").add({...body,createdAt:Date.now(),createdBy:S.myId||null,createdRole:par?"parent":"kid"});
       closeSheet();toast(eid?"Saved":par?"Added to the calendar":"Added! Mama or Papa will have a look");
+    } else if(f==="act"){
+      const title=$("#a-title").value.trim(),start=$("#a-start").value;if(!title||!start)return;
+      const once=$("#a-once").checked,days=[...document.querySelectorAll("input[name=ad]:checked")].map(x=>+x.value);
+      if(!once&&!days.length)return toast("Pick at least one day, or tick “Only on”");
+      const body={title,start,mins:+$("#a-mins").value,days:once?[]:days,date:once?$("#a-date").value:""};
+      const rid=e.target.dataset.id;
+      if(rid)await S.db.doc("routine/"+rid).update(body);else await S.db.collection("routine").add({...body,createdAt:Date.now(),createdBy:S.myId||null,createdRole:S.mode==="parent"?"parent":"kid"});
+      closeSheet();toast(rid?"Saved":"Added to your day");
+    } else if(f==="wake"){
+      const day={school:{wake:$("#w-sw").value||"07:00",bed:$("#w-sb").value||"20:00"},free:{wake:$("#w-fw").value||"08:00",bed:$("#w-fb").value||"20:30"}};
+      await S.db.doc("config/main").set({day},{merge:true});closeSheet();toast("Saved");
     } else if(f==="pack"){
       const days={};[1,2,3,4,5].forEach(w=>days[w]=lines($("#pk-"+w).value));
       const packing={base:lines($("#pk-base").value),days};const pp=$("#pk-pts");if(pp)packing.points=Math.max(0,Math.min(50,Math.round(+pp.value)||0));
@@ -1112,15 +1210,15 @@ render();
   let unsubs=[],timer=null;
   S.auth.onAuthStateChanged(u=>{
     unsubs.forEach(f=>f());unsubs=[];clearTimeout(timer);
-    if(!u){S.db=null;S.myId=null;S.tasks=[];S.tasksAll=[];S.rewardsAll=[];S.logs=[];S.rewards=[];S.redeems=[];S.events=[];S.files=[];S.packs=[];S.config={};S.ready=false;S.roleApplied=false;S.screen="login";render();return;}
+    if(!u){S.db=null;S.myId=null;S.tasks=[];S.tasksAll=[];S.rewardsAll=[];S.logs=[];S.rewards=[];S.redeems=[];S.events=[];S.files=[];S.packs=[];S.routine=[];S.config={};S.ready=false;S.roleApplied=false;S.screen="login";render();return;}
     S.db=fs;S.myId=u.uid;S.email=u.email||"";S.screen="loading";render();
     timer=setTimeout(()=>{S.stale=true;render();},10000);
-    const pending=new Set(["tasks","logs","rewards","redeems","events","files","packs","config"]);
+    const pending=new Set(["tasks","logs","rewards","redeems","events","files","packs","routine","config"]);
     const opt={includeMetadataChanges:true};
     const got=(k,snap)=>{if(!snap.metadata.fromCache&&pending.delete(k)&&!pending.size){clearTimeout(timer);S.stale=false;}S.ready=true;if(k==="config"||S.screen==="loading"&&!pending.has("config"))applyRole();render();updSplash();};
     const err=k=>e=>{console.error(k,e);pending.delete(k);if(!pending.size)clearTimeout(timer);S.stale=false;S.ready=true;if(k==="config")applyRole();render();if(e&&e.code==="permission-denied")toast("This login isn't allowed to read the app's data.");};
     const coll=name=>fs.collection(name).onSnapshot(opt,s=>{const all=s.docs.map(d=>({id:d.id,...d.data()}));S[name+"All"]=all;S[name]=all.filter(x=>!x.hidden);got(name,s);},err(name));
-    unsubs=[coll("tasks"),coll("logs"),coll("rewards"),coll("redeems"),coll("events"),coll("files"),coll("packs"),
+    unsubs=[coll("tasks"),coll("logs"),coll("rewards"),coll("redeems"),coll("events"),coll("files"),coll("packs"),coll("routine"),
       fs.doc("config/main").onSnapshot(opt,s=>{S.config=s.exists?{...s.data()}:{};got("config",s);},err("config"))];
   });
 })();
