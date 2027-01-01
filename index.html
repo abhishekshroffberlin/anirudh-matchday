@@ -323,6 +323,7 @@ label .sub{font-weight:600;font-size:.74rem}
 .nowline{position:absolute;left:-6px;right:0;border-top:2px solid var(--bad);z-index:4;pointer-events:none}
 .nowline::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
 .days[hidden]{display:none}
+.chip.rep{background:var(--surface);border:1px dashed var(--rm-royal);color:var(--rm-royal)}
 .files-list{display:flex;flex-direction:column;gap:8px}
 .file{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
 .ficon{width:44px;height:52px;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:.66rem;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--bad);position:relative}
@@ -418,6 +419,7 @@ function todayItems(kind){
   const d=new Date(),td=today(),L=logsById();
   const src=kind==="task"?calTasks():S.tasks.filter(t=>t.kind===kind);
   return src.filter(t=>{
+    if(t.repeat==="occ")return occursOn(t.ev,td);
     if(t.repeat==="once"){const l=L[logId(t,td)];if(kind==="task"&&t.due>td&&!l)return false;return !l||l.status!=="approved"||l.approvedOn===td;}
     return applies(t,d);
   }).map(t=>({t,log:L[logId(t,td)]||null})).sort((a,b)=>{
@@ -659,7 +661,7 @@ function briefing(){
   else{const n=nextLesson();school=n?`<b>${esc(n.subj)}</b><span>Next: ${esc(n.day)}, ${n.slot.start}</span>`:`<b>No lessons</b><span>Timetable</span>`;}
   const t=new Date(),d1=schoolDayFrom(t),m=mealFor(d1);const when=ds(d1)===ds(t)?"Today":DOWL[d1.getDay()];
   const lunch=m?`<b>${esc(m.dish)}</b><span>${when}</span>`:`<b>No menu yet</b><span>${when}</span>`;
-  const nx=S.events.filter(e=>e.type!=="task"&&daysUntil(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const nx=S.events.filter(e=>e.type!=="task").map(e=>({...e,date:nextOcc(e,today())})).filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const date=nx?`<b>${esc(nx.title)}</b><span>${countdown(daysUntil(nx.date))}</span>`:`<b>Nothing yet</b><span>Add exams and trips</span>`;
   return `<div class="brief"><button data-action="go" data-id="timetable"><small>At school</small>${school}</button><button data-action="go" data-id="lunch"><small>Lunch</small>${lunch}</button><button data-action="go" data-id="calendar"><small>Next big date</small>${date}</button></div>`;
 }
@@ -707,12 +709,31 @@ function pageLunch(){
 const parseD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
 const lines=v=>String(v||"").split(/\n|,/).map(s=>s.trim()).filter(Boolean).slice(0,20);
-function eventsOn(day){return S.events.filter(e=>e.date&&e.date<=day&&(e.end&&e.end>e.date?e.end:e.date)>=day).sort((a,b)=>(a.type==="task")-(b.type==="task")||(a.time||"99").localeCompare(b.time||"99"));}
+/* repeating items: weekly, monthly (same date), nth / last weekday of the month, yearly */
+const ORD=["","1st","2nd","3rd","4th"];
+const dim=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+function repOptions(date){if(!date)return [["","Doesn't repeat"]];const d=parseD(date),dom=d.getDate(),n=Math.ceil(dom/7),wd=DOWL[d.getDay()];
+  const o=[["","Doesn't repeat"],["weekly","Every week on "+wd],["monthly","Every month on the "+dom+(dom%10===1&&dom!==11?"st":dom%10===2&&dom!==12?"nd":dom%10===3&&dom!==13?"rd":"th")]];
+  if(n<=4)o.push(["nth","Every month on the "+ORD[n]+" "+wd]);
+  if(dom+7>dim(d))o.push(["last","Every month on the last "+wd]);
+  o.push(["yearly","Every year on "+d.getDate()+" "+d.toLocaleDateString("en-GB",{month:"long"})]);return o;}
+const repLabelEv=e=>e.repeat?((repOptions(e.date).find(o=>o[0]===e.repeat)||[,""])[1]):"";
+function occursOn(e,day){if(!e.date)return false;
+  if(!e.repeat)return e.date<=day&&(e.end&&e.end>e.date?e.end:e.date)>=day;
+  if(day<e.date||(e.repeatUntil&&day>e.repeatUntil))return false;
+  const a=parseD(e.date),b=parseD(day);
+  switch(e.repeat){case "weekly":return a.getDay()===b.getDay();
+    case "monthly":return a.getDate()===b.getDate();
+    case "nth":return a.getDay()===b.getDay()&&Math.ceil(a.getDate()/7)===Math.ceil(b.getDate()/7);
+    case "last":return a.getDay()===b.getDay()&&b.getDate()+7>dim(b);
+    case "yearly":return a.getDate()===b.getDate()&&a.getMonth()===b.getMonth();}return false;}
+function nextOcc(e,from){if(!e.repeat)return e.date>=from?e.date:null;let d=parseD(from>e.date?from:e.date);for(let i=0;i<400;i++){const k=ds(d);if(e.repeatUntil&&k>e.repeatUntil)return null;if(occursOn(e,k))return k;d=addDays(d,1);}return null;}
+function eventsOn(day){return S.events.filter(e=>occursOn(e,day)).sort((a,b)=>(a.type==="task")-(b.type==="task")||(a.time||"99").localeCompare(b.time||"99"));}
 const isHoliday=day=>eventsOn(day).some(e=>e.type==="holiday");
 const byKid=e=>e.createdRole?e.createdRole==="kid":((S.config.members||{})[e.createdBy]||{}).role==="kid";
-const evLog=e=>logsById()["ev_"+e.id+"_once"]||null;
+const evLog=(e,day)=>logsById()["ev_"+e.id+"_"+(e.repeat?(day||today()):"once")]||null;
 function canEditEv(e){if(S.mode==="parent")return true;if(!byKid(e))return false;const l=evLog(e);return !l||l.status!=="approved";}
-function calTasks(){return S.events.filter(e=>e.type==="task"&&e.date).map(e=>({id:"ev_"+e.id,title:e.title,points:+e.points||0,prize:e.prize||"",kind:"task",repeat:"once",due:e.date,ev:e}));}
+function calTasks(){const td=today();return S.events.filter(e=>e.type==="task"&&e.date).map(e=>({id:"ev_"+e.id,title:e.title,points:+e.points||0,prize:e.prize||"",kind:"task",repeat:e.repeat?"occ":"once",due:e.repeat?td:e.date,ev:e}));}
 function lessonsLine(d){const l=TT.days[d.getDay()];if(!l)return "";return [...new Set(l)].join(" · ");}
 
 /* ---------- kit bag (daily packing) ---------- */
@@ -756,23 +777,24 @@ function openPack(){const c=packCfg();
   <p class="hint" style="grid-column:1/-1">“${CLOTHES}” is always on the list. Things to bring for a calendar item, like a trip, are added on the evening before.</p>
   <div class="btnrow" style="grid-column:1/-1"><button class="btn big" type="submit">Save lists</button><button class="btn ghost" type="button" data-action="close">Cancel</button></div></form>`);}
 
-function evStatus(e){const l=evLog(e),s=l?l.status:"todo",id="ev_"+e.id;
+function evStatus(e,day){if(e.repeat&&day&&day!==today())return "";const l=evLog(e,day),s=l?l.status:"todo",id="ev_"+e.id;
   if(s==="todo")return `<button class="btn" data-action="submit" data-id="${id}">Done it!</button>`;
   if(s==="pending")return `<span class="chip wait">Calma! Ref is checking</span>`;
   if(s==="approved")return `<span class="chip ok">SIUUU!</span>`;
   return `<button class="btn gold" data-action="submit" data-id="${id}">Try again</button>`;}
-function evCard(e){const ty=ETYPES.find(x=>x[0]===e.type)||ETYPES[ETYPES.length-1],isT=e.type==="task";
+function evCard(e,day){const ty=ETYPES.find(x=>x[0]===e.type)||ETYPES[ETYPES.length-1],isT=e.type==="task";
   const meta=[`<span class="chip etype">${esc(isT?"My task":ty[1])}</span>`];
   if(isT)meta.push(`<span class="chip pts">+${esc(+e.points||0)}</span>`);
   if(e.prize)meta.push(`<span class="chip prize">Prize: ${esc(e.prize)}</span>`);
   if(e.time)meta.push(`<span>${esc(e.time)}</span>`);
-  if(e.end&&e.end>e.date)meta.push(`<span>${fmtDate(e.date)} – ${fmtDate(e.end)}</span>`);
+  if(e.repeat)meta.push(`<span class="chip rep">${esc(repLabelEv(e))}</span>`);
+  if(e.end&&e.end>e.date&&!e.repeat)meta.push(`<span>${fmtDate(e.date)} – ${fmtDate(e.end)}</span>`);
   if(e.subject)meta.push(`<span class="chip sub">${esc(e.subject)}</span>`);
   if(byKid(e))meta.push(`<span class="chip kid">Added by Anirudh</span>`);
   const bring=(e.bring||[]).length?`<div class="note">Pack the evening before: ${e.bring.map(esc).join(", ")}</div>`:"";
   return `<div class="agi et-${esc(ty[0])}"><div style="min-width:0"><div class="t">${esc(e.title)}</div><div class="meta">${meta.join("")}</div>${bring}${e.note?`<div class="note">${esc(e.note)}</div>`:""}
     ${canEditEv(e)?`<div class="btnrow" style="margin-top:8px"><button class="btn sm ghost" data-action="edit-event" data-id="${e.id}">Edit</button>${delBtn("event",e.id)}</div>`:""}</div>
-    ${isT?evStatus(e):""}</div>`;}
+    ${isT?evStatus(e,day):""}</div>`;}
 
 /* ---------- daily planner ---------- */
 const DAY_DEFAULT={school:{wake:"07:00",bed:"20:00"},free:{wake:"08:00",bed:"20:30"}};
@@ -853,8 +875,9 @@ function pageCalendar(){
   const pk=packFor(sd);
   if(pk){const tk=S.calSel===td?packTicks(pk.nd):{};const extra=[...pk.extra,...pk.trips.flatMap(e=>e.bring)];
     day+=`<div class="agi et-pack"><div style="min-width:0"><div class="t">Evening: pack the bag for ${DOWL[pk.next.getDay()]}</div><div class="meta"><span>${pk.items.length} things</span>${extra.length?`<span>including ${extra.map(esc).join(", ")}</span>`:""}</div></div>${S.calSel===td?`<button class="btn sm" data-action="go" data-id="home">Pack now</button>`:""}</div>`;}
-  const agenda=evs.map(evCard).join("")+hw+day;
-  const soon=S.events.filter(e=>e.date&&e.date>td).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  const agenda=evs.map(e=>evCard(e,S.calSel)).join("")+hw+day;
+  const tmr=ds(addDays(parseD(td),1));
+  const soon=S.events.map(e=>({...e,date:nextOcc(e,tmr)})).filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
   const label=sd.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   const wk=S.calView==="week",dv=!wk&&S.calView!=="month";
   const mon=addDays(sd,-((sd.getDay()+6)%7)),sun=addDays(mon,6);
@@ -896,7 +919,9 @@ function openEvent(ev,date){const kid=S.mode!=="parent";
     <label>My prize (optional)<input type="text" id="e-prize" maxlength="80" value="${esc(x.prize||"")}" placeholder="e.g. Ice cream with Papa"></label>
     <p class="hint" style="grid-column:1/-1">${kid?"Up to "+max+" goals. Mama or Papa check it and can change it.":"Goals are added when you approve it."}</p></div>
   <label>Time (optional)<input type="text" id="e-time" maxlength="20" value="${esc(x.time)}" placeholder="e.g. 16:00"></label>
-  <label>Until (optional)<input type="date" id="e-end" value="${esc(x.end||"")}"></label>
+  <label>Until (optional)<input type="date" id="e-end" value="${esc(x.end||"")}" ${x.repeat?"disabled":""}></label>
+  <label style="grid-column:1/-1">Repeats<select id="e-rep">${repOptions(x.date).map(o=>`<option value="${o[0]}" ${(x.repeat||"")===o[0]?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>
+  <label id="e-repx" style="grid-column:1/-1" ${x.repeat?"":"hidden"}>Stop repeating after (optional)<input type="date" id="e-runtil" value="${esc(x.repeatUntil||"")}"></label>
   <label style="grid-column:1/-1">Things to pack for it (optional, one per line)<textarea id="e-bring" rows="2" placeholder="e.g. Swimming kit">${esc((x.bring||[]).join("\n"))}</textarea></label>
   <label>Subject (optional)<select id="e-sub"><option value="">–</option>${Object.keys(TT.colors).map(s=>`<option ${x.subject===s?"selected":""}>${esc(s)}</option>`).join("")}</select></label>
   <label>Notes (optional)<input type="text" id="e-note" maxlength="200" value="${esc(x.note)}" placeholder="e.g. Revise pages 20–30"></label>
@@ -1134,7 +1159,9 @@ document.addEventListener("click",async e=>{
     case "change-pin":if(need())openPin("set");break;
   }}catch(err){fail(err);}
 });
-document.addEventListener("change",e=>{if(e.target.id==="c-rep"){const d=$("#c-days");if(d)d.hidden=e.target.value!=="days";}if(e.target.id==="a-once"){const d=$("#a-days");if(d)d.hidden=e.target.checked;}if(e.target.id==="e-type"){const d=$("#e-award");if(d)d.hidden=e.target.value!=="task";}});
+document.addEventListener("change",e=>{if(e.target.id==="c-rep"){const d=$("#c-days");if(d)d.hidden=e.target.value!=="days";}if(e.target.id==="e-date"){const r=$("#e-rep");if(r){const v=r.value;r.innerHTML=repOptions(e.target.value).map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join("");r.value=[...r.options].some(o=>o.value===v)?v:(v==="nth"||v==="last"?[...r.options].map(o=>o.value).find(x=>x==="nth"||x==="last")||"":"");r.dispatchEvent(new Event("change",{bubbles:true}));}}
+  if(e.target.id==="e-rep"){const x=$("#e-repx"),en=$("#e-end");if(x)x.hidden=!e.target.value;if(en){en.disabled=!!e.target.value;if(e.target.value)en.value="";}}
+  if(e.target.id==="a-once"){const d=$("#a-days");if(d)d.hidden=e.target.checked;}if(e.target.id==="e-type"){const d=$("#e-award");if(d)d.hidden=e.target.value!=="task";}});
 document.addEventListener("submit",async e=>{
   e.preventDefault();const f=e.target.dataset.form;
   if(f==="login"){
@@ -1163,7 +1190,8 @@ document.addEventListener("submit",async e=>{
     } else if(f==="event"){
       const title=$("#e-title").value.trim(),date=$("#e-date").value;if(!title||!date)return;
       const type=$("#e-type").value,par=S.mode==="parent",end=$("#e-end").value;
-      const body={title,date,type,end:end>date?end:"",subject:$("#e-sub").value,time:$("#e-time").value.trim(),note:$("#e-note").value.trim(),bring:lines($("#e-bring").value),
+      const repv=$("#e-rep").value,ru=$("#e-runtil").value;
+      const body={title,date,type,end:!repv&&end>date?end:"",repeat:repv,repeatUntil:repv&&ru>=date?ru:"",subject:$("#e-sub").value,time:$("#e-time").value.trim(),note:$("#e-note").value.trim(),bring:lines($("#e-bring").value),
         points:type==="task"?Math.max(0,Math.min(par?100:30,Math.round(+$("#e-pts").value)||0)):0,prize:type==="task"?$("#e-prize").value.trim():"",checked:par};
       const eid=e.target.dataset.id;
       if(eid)await S.db.doc("events/"+eid).update(body);else await S.db.collection("events").add({...body,createdAt:Date.now(),createdBy:S.myId||null,createdRole:par?"parent":"kid"});
